@@ -73,5 +73,5 @@ olduğu için ilk açılış internet gerektirmez.
 
 ## Not
 
-Monorepodaki Expo `apps/mobile`, web ve desktop uygulamalarına dokunulmaz.
+Bu, projenin tek mobil istemcisi. Web ve masaüstü uygulamaları `apps/` altında.
 Android label: **Easy Pomodoro**. MaterialApp title: **Easy Productivity**.

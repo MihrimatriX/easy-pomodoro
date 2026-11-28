@@ -11,8 +11,6 @@
     "build": "npm run build -w @easy-pomodoro/web",
     "start": "npm run start -w @easy-pomodoro/web",
     "lint": "npm run lint -w @easy-pomodoro/web",
-    "mobile": "npm run start -w @easy-pomodoro/mobile",
-    "android": "npm run android -w @easy-pomodoro/mobile",
     "desktop": "node apps/desktop/dev.cjs",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
