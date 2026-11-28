@@ -1,0 +1,506 @@
+{
+  "description": "How stored records are read. `expected: null` means the record is dropped. For settings, only the keys listed in `expected` are compared (visual defaults differ per platform). For timers, `remainingSec` is only compared when the timer is not running; while running it is derived from `endsAt`. Timer fallbacks use the default durations (25/5/15 min).",
+  "tasks": [
+    {
+      "name": "full task, title trimmed, time converted to UTC",
+      "input": {
+        "id": "t1",
+        "title": "  Rapor yaz  ",
+        "completed": true,
+        "createdAt": "2026-11-28T09:00:00+03:00",
+        "estimatedPomodoros": 3,
+        "linkedHabitId": "h1"
+      },
+      "expected": {
+        "id": "t1",
+        "title": "Rapor yaz",
+        "completed": true,
+        "createdAt": "2026-11-28T06:00:00.000Z",
+        "estimatedPomodoros": 3,
+        "linkedHabitId": "h1"
+      }
+    },
+    {
+      "name": "estimate 0 means not set",
+      "input": {
+        "id": "t2",
+        "title": "A",
+        "completed": false,
+        "createdAt": "2026-11-28T06:00:00.000Z",
+        "estimatedPomodoros": 0
+      },
+      "expected": {
+        "id": "t2",
+        "title": "A",
+        "completed": false,
+        "createdAt": "2026-11-28T06:00:00.000Z"
+      }
+    },
+    {
+      "name": "estimate is capped at 20",
+      "input": {
+        "id": "t3",
+        "title": "B",
+        "createdAt": "2026-11-28T06:00:00.000Z",
+        "estimatedPomodoros": 50
+      },
+      "expected": {
+        "id": "t3",
+        "title": "B",
+        "completed": false,
+        "createdAt": "2026-11-28T06:00:00.000Z",
+        "estimatedPomodoros": 20
+      }
+    },
+    {
+      "name": "completed must be true to count",
+      "input": {
+        "id": "t4",
+        "title": "C",
+        "completed": "yes",
+        "createdAt": "2026-11-28T06:00:00.000Z"
+      },
+      "expected": {
+        "id": "t4",
+        "title": "C",
+        "completed": false,
+        "createdAt": "2026-11-28T06:00:00.000Z"
+      }
+    },
+    {
+      "name": "missing createdAt falls back to the epoch",
+      "input": {
+        "id": "t5",
+        "title": "D"
+      },
+      "expected": {
+        "id": "t5",
+        "title": "D",
+        "completed": false,
+        "createdAt": "1970-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "empty title is dropped",
+      "input": {
+        "id": "t6",
+        "title": "   "
+      },
+      "expected": null
+    },
+    {
+      "name": "missing id is dropped",
+      "input": {
+        "title": "E"
+      },
+      "expected": null
+    },
+    {
+      "name": "not an object is dropped",
+      "input": "t7",
+      "expected": null
+    }
+  ],
+  "habits": [
+    {
+      "name": "completions are cleaned, sorted and unique",
+      "input": {
+        "id": "h1",
+        "title": "Su iç",
+        "emoji": "💧",
+        "completions": [
+          "2026-11-03",
+          "2026-11-01",
+          "2026-11-03",
+          "bad",
+          5
+        ],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 5
+      },
+      "expected": {
+        "id": "h1",
+        "title": "Su iç",
+        "emoji": "💧",
+        "completions": [
+          "2026-11-01",
+          "2026-11-03"
+        ],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 5
+      }
+    },
+    {
+      "name": "missing target means 7, missing emoji means ✅",
+      "input": {
+        "id": "h2",
+        "title": "Oku",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z"
+      },
+      "expected": {
+        "id": "h2",
+        "title": "Oku",
+        "emoji": "✅",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 7
+      }
+    },
+    {
+      "name": "target is clamped to 1..7 (low)",
+      "input": {
+        "id": "h3",
+        "title": "Koş",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 0
+      },
+      "expected": {
+        "id": "h3",
+        "title": "Koş",
+        "emoji": "✅",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 1
+      }
+    },
+    {
+      "name": "target is clamped to 1..7 (high)",
+      "input": {
+        "id": "h4",
+        "title": "Yürü",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 9
+      },
+      "expected": {
+        "id": "h4",
+        "title": "Yürü",
+        "emoji": "✅",
+        "completions": [],
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "targetPerWeek": 7
+      }
+    },
+    {
+      "name": "missing title is dropped",
+      "input": {
+        "id": "h5",
+        "completions": []
+      },
+      "expected": null
+    }
+  ],
+  "sessions": [
+    {
+      "name": "focus session with task",
+      "input": {
+        "id": "s1",
+        "phase": "focus",
+        "durationSec": 1500,
+        "taskId": "t1",
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      },
+      "expected": {
+        "id": "s1",
+        "phase": "focus",
+        "durationSec": 1500,
+        "taskId": "t1",
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      }
+    },
+    {
+      "name": "offset time is converted to UTC",
+      "input": {
+        "id": "s2",
+        "phase": "focus",
+        "durationSec": 1500,
+        "completedAt": "2026-11-28T09:25:00+03:00"
+      },
+      "expected": {
+        "id": "s2",
+        "phase": "focus",
+        "durationSec": 1500,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      }
+    },
+    {
+      "name": "numeric id becomes a string",
+      "input": {
+        "id": 1732780000000,
+        "phase": "focus",
+        "durationSec": 1500,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      },
+      "expected": {
+        "id": "1732780000000",
+        "phase": "focus",
+        "durationSec": 1500,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      }
+    },
+    {
+      "name": "unknown phase becomes focus",
+      "input": {
+        "id": "s4",
+        "phase": "nap",
+        "durationSec": 60,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      },
+      "expected": {
+        "id": "s4",
+        "phase": "focus",
+        "durationSec": 60,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      }
+    },
+    {
+      "name": "zero duration is dropped",
+      "input": {
+        "id": "s5",
+        "phase": "focus",
+        "durationSec": 0,
+        "completedAt": "2026-11-28T06:25:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "name": "missing completedAt is dropped",
+      "input": {
+        "id": "s6",
+        "phase": "focus",
+        "durationSec": 1500
+      },
+      "expected": null
+    }
+  ],
+  "settings": [
+    {
+      "name": "empty settings use the shared defaults",
+      "input": {},
+      "expected": {
+        "focusMin": 25,
+        "shortBreakMin": 5,
+        "longBreakMin": 15,
+        "longBreakInterval": 4,
+        "autoStart": true,
+        "sound": true,
+        "notifications": true
+      }
+    },
+    {
+      "name": "out-of-range numbers are clamped, bad flags use defaults",
+      "input": {
+        "focusMin": 500,
+        "shortBreakMin": 0,
+        "longBreakMin": 90,
+        "longBreakInterval": 30,
+        "autoStart": "no",
+        "sound": false
+      },
+      "expected": {
+        "focusMin": 120,
+        "shortBreakMin": 1,
+        "longBreakMin": 60,
+        "longBreakInterval": 12,
+        "autoStart": true,
+        "sound": false,
+        "notifications": true
+      }
+    },
+    {
+      "name": "theme is kept",
+      "input": {
+        "theme": "dark",
+        "focusMin": 50
+      },
+      "expected": {
+        "focusMin": 50,
+        "theme": "dark"
+      }
+    }
+  ],
+  "timers": [
+    {
+      "name": "current layout, running",
+      "input": {
+        "phase": "focus",
+        "status": "running",
+        "durationSec": 1500,
+        "remainingSec": 1200,
+        "endsAt": "2026-11-28T10:25:00.000Z",
+        "pomodoroCount": 2
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "running",
+        "durationSec": 1500,
+        "endsAt": "2026-11-28T10:25:00.000Z",
+        "pomodoroCount": 2
+      }
+    },
+    {
+      "name": "current layout, paused",
+      "input": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "durationSec": 300,
+        "remainingSec": 120,
+        "endsAt": null,
+        "pomodoroCount": 1
+      },
+      "expected": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "durationSec": 300,
+        "remainingSec": 120,
+        "endsAt": null,
+        "pomodoroCount": 1
+      }
+    },
+    {
+      "name": "idle always has the full duration left",
+      "input": {
+        "phase": "focus",
+        "status": "idle",
+        "durationSec": 1500,
+        "remainingSec": 10,
+        "endsAt": null,
+        "pomodoroCount": 0
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "idle",
+        "durationSec": 1500,
+        "remainingSec": 1500,
+        "endsAt": null,
+        "pomodoroCount": 0
+      }
+    },
+    {
+      "name": "old web layout, running (endTime in epoch ms)",
+      "input": {
+        "phase": "focus",
+        "status": "running",
+        "remainingMs": 1500000,
+        "pomodoroCount": 1,
+        "endTime": 1795861500000
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "running",
+        "durationSec": 1500,
+        "endsAt": "2026-11-28T10:25:00.000Z",
+        "pomodoroCount": 1
+      }
+    },
+    {
+      "name": "old web layout, paused (ms rounded up)",
+      "input": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "remainingMs": 90500,
+        "pomodoroCount": 1,
+        "endTime": null
+      },
+      "expected": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "durationSec": 300,
+        "remainingSec": 91,
+        "endsAt": null,
+        "pomodoroCount": 1
+      }
+    },
+    {
+      "name": "old Flutter layout, running (startedAt + duration)",
+      "input": {
+        "phase": "focus",
+        "status": "running",
+        "startedAt": "2026-11-28T10:00:00.000Z",
+        "duration": 1500,
+        "focusCompletedInCycle": 1,
+        "pomodoroCount": 1,
+        "pausedRemaining": null
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "running",
+        "durationSec": 1500,
+        "endsAt": "2026-11-28T10:25:00.000Z",
+        "pomodoroCount": 1
+      }
+    },
+    {
+      "name": "old Flutter layout, paused",
+      "input": {
+        "phase": "longBreak",
+        "status": "paused",
+        "startedAt": null,
+        "duration": 900,
+        "focusCompletedInCycle": 0,
+        "pomodoroCount": 4,
+        "pausedRemaining": 300
+      },
+      "expected": {
+        "phase": "longBreak",
+        "status": "paused",
+        "durationSec": 900,
+        "remainingSec": 300,
+        "endsAt": null,
+        "pomodoroCount": 4
+      }
+    },
+    {
+      "name": "running without an end time is stopped",
+      "input": {
+        "phase": "focus",
+        "status": "running",
+        "pomodoroCount": 0
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "idle",
+        "durationSec": 1500,
+        "remainingSec": 1500,
+        "endsAt": null,
+        "pomodoroCount": 0
+      }
+    },
+    {
+      "name": "paused time is capped at the duration",
+      "input": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "durationSec": 300,
+        "remainingSec": 999,
+        "endsAt": null,
+        "pomodoroCount": 1
+      },
+      "expected": {
+        "phase": "shortBreak",
+        "status": "paused",
+        "durationSec": 300,
+        "remainingSec": 300,
+        "endsAt": null,
+        "pomodoroCount": 1
+      }
+    },
+    {
+      "name": "unknown phase and status fall back to focus and idle",
+      "input": {
+        "phase": "nap",
+        "status": "sleeping"
+      },
+      "expected": {
+        "phase": "focus",
+        "status": "idle",
+        "durationSec": 1500,
+        "remainingSec": 1500,
+        "endsAt": null,
+        "pomodoroCount": 0
+      }
+    }
+  ]
+}

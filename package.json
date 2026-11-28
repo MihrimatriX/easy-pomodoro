@@ -11,6 +11,7 @@
     "build": "npm run build -w @easy-pomodoro/web",
     "start": "npm run start -w @easy-pomodoro/web",
     "lint": "npm run lint -w @easy-pomodoro/web",
+    "test": "vitest run",
     "desktop": "node apps/desktop/dev.cjs",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
@@ -22,5 +23,8 @@
     "electron@44.5.1": true,
     "sharp@0.34.5": true,
     "unrs-resolver@1.12.2": true
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
   }
 }
