@@ -1,3 +1,5 @@
+import '../../../core/storage/json_fields.dart';
+
 class Task {
   const Task({
     required this.id,
@@ -46,20 +48,25 @@ class Task {
         'id': id,
         'title': title,
         'completed': completed,
-        'createdAt': createdAt.toIso8601String(),
-        'estimatedPomodoros': estimatedPomodoros,
+        'createdAt': isoUtc(createdAt),
+        if (estimatedClamped > 0) 'estimatedPomodoros': estimatedClamped,
         if (linkedHabitId != null) 'linkedHabitId': linkedHabitId,
       };
 
-  factory Task.fromJson(Map<String, dynamic> json) {
+  /// Returns null for a record that cannot be used (no id or no title).
+  static Task? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = nonEmptyString(json['id']);
+    final title = json['title'] is String ? (json['title'] as String).trim() : '';
+    if (id == null || title.isEmpty) return null;
+    final estimate = asInt(json['estimatedPomodoros']) ?? 0;
     return Task(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      completed: json['completed'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.now(),
-      estimatedPomodoros: (json['estimatedPomodoros'] as num?)?.toInt() ?? 0,
-      linkedHabitId: json['linkedHabitId'] as String?,
+      id: id,
+      title: title,
+      completed: json['completed'] == true,
+      createdAt: parseInstant(json['createdAt']) ?? epoch,
+      estimatedPomodoros: estimate.clamp(0, 20),
+      linkedHabitId: nonEmptyString(json['linkedHabitId']),
     );
   }
 }

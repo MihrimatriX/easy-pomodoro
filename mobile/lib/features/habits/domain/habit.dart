@@ -1,3 +1,4 @@
+import '../../../core/storage/json_fields.dart';
 import '../../timer/domain/session_log.dart';
 
 const habitEmojis = [
@@ -35,41 +36,47 @@ class Habit {
     return copyWith(completions: next);
   }
 
-  int currentStreak([String? today]) {
-    final key = today ?? todayKey();
-    final set = completions.toSet();
-    var cursor = DateTime.parse('${key}T12:00:00');
-    if (!set.contains(key)) {
-      cursor = cursor.subtract(const Duration(days: 1));
-    }
-    var streak = 0;
-    while (true) {
-      final k = todayKey(cursor);
-      if (!set.contains(k)) break;
-      streak += 1;
-      cursor = cursor.subtract(const Duration(days: 1));
-    }
-    return streak;
-  }
+  /// Current and best streak, in days done. Same rule as `getHabitStreaks`
+  /// in packages/shared/habits.ts:
+  ///
+  /// A habit with a weekly target of N may skip up to 7 − N days in each
+  /// calendar week (Monday to Sunday) without breaking the streak. Skipped
+  /// days keep the streak alive but do not add to it. With N = 7 every missed
+  /// day breaks it. Today never breaks the streak, because the day is not over.
+  ({int current, int best}) streaks([String? today]) {
+    final todayKeyValue = today ?? todayKey();
+    final done = completions.where((d) => d.compareTo(todayKeyValue) <= 0).toSet();
+    if (done.isEmpty) return (current: 0, best: 0);
 
-  int bestStreak() {
-    if (completions.isEmpty) return 0;
-    final sorted = [...completions]..sort();
-    var best = 1;
-    var current = 1;
-    for (var i = 1; i < sorted.length; i++) {
-      final prev = DateTime.parse('${sorted[i - 1]}T12:00:00');
-      final curr = DateTime.parse('${sorted[i]}T12:00:00');
-      final diff = curr.difference(prev).inDays;
-      if (diff == 1) {
+    final allowedMisses = 7 - weekTarget;
+    final first = (done.toList()..sort()).first;
+    var current = 0;
+    var best = 0;
+    var misses = <String, int>{};
+
+    for (var day = first;
+        day.compareTo(todayKeyValue) <= 0;
+        day = _addDays(day, 1)) {
+      if (done.contains(day)) {
         current += 1;
         if (current > best) best = current;
-      } else if (diff > 1) {
-        current = 1;
+        continue;
+      }
+      if (day == todayKeyValue) break;
+      final week = weekStartKey(day);
+      final count = (misses[week] ?? 0) + 1;
+      misses[week] = count;
+      if (count > allowedMisses) {
+        current = 0;
+        misses = <String, int>{};
       }
     }
-    return best;
+    return (current: current, best: best);
   }
+
+  int currentStreak([String? today]) => streaks(today).current;
+
+  int bestStreak([String? today]) => streaks(today).best;
 
   int weeklyDone(List<String> weekDays) =>
       weekDays.where(completions.contains).length;
@@ -97,24 +104,40 @@ class Habit {
         'title': title,
         'emoji': emoji,
         'completions': completions,
-        'createdAt': createdAt.toIso8601String(),
-        'targetPerWeek': targetPerWeek,
+        'createdAt': isoUtc(createdAt),
+        'targetPerWeek': weekTarget,
       };
 
-  factory Habit.fromJson(Map<String, dynamic> json) {
+  /// Returns null for a record that cannot be used (no id or no title).
+  /// Completions are cleaned up: valid `YYYY-MM-DD` keys only, unique, sorted.
+  static Habit? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = nonEmptyString(json['id']);
+    final title = json['title'] is String ? (json['title'] as String).trim() : '';
+    if (id == null || title.isEmpty) return null;
+    final raw = json['completions'];
+    final days = raw is List ? raw.where(isDayKey).cast<String>().toSet().toList() : <String>[];
+    days.sort();
     return Habit(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      emoji: json['emoji'] as String? ?? '🎯',
-      completions: (json['completions'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.now(),
-      targetPerWeek: (json['targetPerWeek'] as num?)?.toInt() ?? 7,
+      id: id,
+      title: title,
+      emoji: nonEmptyString(json['emoji']) ?? '✅',
+      completions: days,
+      createdAt: parseInstant(json['createdAt']) ?? epoch,
+      targetPerWeek: (asInt(json['targetPerWeek']) ?? 7).clamp(1, 7),
     );
   }
+}
+
+DateTime _parseDay(String key) => DateTime.parse('${key}T12:00:00');
+
+String _addDays(String key, int days) =>
+    todayKey(_parseDay(key).add(Duration(days: days)));
+
+/// Monday of the calendar week that contains [key].
+String weekStartKey(String key) {
+  final d = _parseDay(key);
+  return todayKey(d.subtract(Duration(days: d.weekday - DateTime.monday)));
 }
 
 List<Habit> sortHabitsForToday(List<Habit> habits) {

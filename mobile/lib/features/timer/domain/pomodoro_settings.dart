@@ -11,7 +11,7 @@ class PomodoroSettings {
     this.focusMin = 25,
     this.shortBreakMin = 5,
     this.longBreakMin = 15,
-    this.longBreakEvery = 4,
+    this.longBreakInterval = 4,
     this.autoStart = true,
     this.sound = true,
     this.notifications = true,
@@ -24,7 +24,7 @@ class PomodoroSettings {
   final int focusMin;
   final int shortBreakMin;
   final int longBreakMin;
-  final int longBreakEvery;
+  final int longBreakInterval;
   final bool autoStart;
   final bool sound;
   final bool notifications;
@@ -48,7 +48,7 @@ class PomodoroSettings {
     int? focusMin,
     int? shortBreakMin,
     int? longBreakMin,
-    int? longBreakEvery,
+    int? longBreakInterval,
     bool? autoStart,
     bool? sound,
     bool? notifications,
@@ -61,7 +61,7 @@ class PomodoroSettings {
       focusMin: focusMin ?? this.focusMin,
       shortBreakMin: shortBreakMin ?? this.shortBreakMin,
       longBreakMin: longBreakMin ?? this.longBreakMin,
-      longBreakEvery: longBreakEvery ?? this.longBreakEvery,
+      longBreakInterval: longBreakInterval ?? this.longBreakInterval,
       autoStart: autoStart ?? this.autoStart,
       sound: sound ?? this.sound,
       notifications: notifications ?? this.notifications,
@@ -72,43 +72,75 @@ class PomodoroSettings {
     );
   }
 
+  /// JSON keys match the web app (see DATA_MODEL.md). `wakelock` is mobile-only.
   Map<String, dynamic> toJson() => {
         'focusMin': focusMin,
         'shortBreakMin': shortBreakMin,
         'longBreakMin': longBreakMin,
-        'longBreakEvery': longBreakEvery,
+        'longBreakInterval': longBreakInterval,
         'autoStart': autoStart,
         'sound': sound,
         'notifications': notifications,
-        'themeMode': themeMode.name,
+        'theme': themeMode.name,
         'wakelock': wakelock,
         'uiStyle': uiStyle.name,
-        'paletteId': paletteId.name,
+        'colorTheme': paletteId.name,
       };
 
+  /// Reads the current keys and the old ones (`longBreakEvery`, `themeMode`,
+  /// `paletteId`, `surfaceStyle`). Out-of-range numbers are clamped.
   factory PomodoroSettings.fromJson(Map<String, dynamic>? json) {
     if (json == null) return defaults;
+    int pick(String key, String? legacy, SettingsLimit limit, int fallback) {
+      final raw = json[key] ?? (legacy == null ? null : json[legacy]);
+      if (raw is! num || !raw.isFinite) return fallback;
+      return raw.round().clamp(limit.min, limit.max);
+    }
+
+    bool flag(String key, bool fallback) {
+      final raw = json[key];
+      return raw is bool ? raw : fallback;
+    }
+
+    const d = defaults;
     return PomodoroSettings(
-      focusMin: (json['focusMin'] as num?)?.toInt() ?? 25,
-      shortBreakMin: (json['shortBreakMin'] as num?)?.toInt() ?? 5,
-      longBreakMin: (json['longBreakMin'] as num?)?.toInt() ?? 15,
-      longBreakEvery: (json['longBreakEvery'] as num?)?.toInt() ?? 4,
-      autoStart: json['autoStart'] as bool? ?? true,
-      sound: json['sound'] as bool? ?? true,
-      notifications: json['notifications'] as bool? ?? true,
+      focusMin: pick('focusMin', null, SettingsLimits.focusMin, d.focusMin),
+      shortBreakMin:
+          pick('shortBreakMin', null, SettingsLimits.shortBreakMin, d.shortBreakMin),
+      longBreakMin:
+          pick('longBreakMin', null, SettingsLimits.longBreakMin, d.longBreakMin),
+      longBreakInterval: pick('longBreakInterval', 'longBreakEvery',
+          SettingsLimits.longBreakInterval, d.longBreakInterval),
+      autoStart: flag('autoStart', d.autoStart),
+      sound: flag('sound', d.sound),
+      notifications: flag('notifications', d.notifications),
       themeMode: AppThemeMode.values.firstWhere(
-        (e) => e.name == json['themeMode'],
-        orElse: () => AppThemeMode.system,
+        (e) => e.name == (json['theme'] ?? json['themeMode']),
+        orElse: () => d.themeMode,
       ),
-      wakelock: json['wakelock'] as bool? ?? true,
+      wakelock: flag('wakelock', d.wakelock),
       uiStyle: UiSurfaceStyle.values.firstWhere(
-        (e) => e.name == json['uiStyle'] || e.name == json['surfaceStyle'],
-        orElse: () => UiSurfaceStyle.neo,
+        (e) => e.name == (json['uiStyle'] ?? json['surfaceStyle']),
+        orElse: () => d.uiStyle,
       ),
       paletteId: ColorPaletteId.values.firstWhere(
-        (e) => e.name == json['paletteId'] || e.name == json['colorTheme'],
-        orElse: () => ColorPaletteId.tomato,
+        (e) => e.name == (json['colorTheme'] ?? json['paletteId']),
+        orElse: () => d.paletteId,
       ),
     );
   }
+}
+
+class SettingsLimit {
+  const SettingsLimit(this.min, this.max);
+  final int min;
+  final int max;
+}
+
+/// Allowed ranges, the same as `SETTINGS_LIMITS` in packages/shared/settings.ts.
+abstract final class SettingsLimits {
+  static const focusMin = SettingsLimit(1, 120);
+  static const shortBreakMin = SettingsLimit(1, 60);
+  static const longBreakMin = SettingsLimit(1, 60);
+  static const longBreakInterval = SettingsLimit(1, 12);
 }

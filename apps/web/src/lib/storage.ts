@@ -1,36 +1,43 @@
+import {
+  normalizeHabits,
+  normalizeSessions,
+  normalizeTasks,
+  normalizeTimerState,
+} from "@shared/model";
+import { getPhaseDurationSec } from "@shared/pomodoro";
 import { normalizeSettings, type LegacySettings } from "@shared/settings";
 import {
+  MAX_SESSIONS,
+  SCHEMA_VERSION,
   STORAGE_KEYS,
-  type PersistedTimerState,
+  type Habit,
   type SessionLog,
   type Settings,
   type Task,
-  type Habit,
+  type TimerState,
 } from "@shared/types";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
 
-function readJson<T>(key: string, fallback: T): T {
-  if (!isBrowser()) return fallback;
+function readRaw(key: string): unknown {
+  if (!isBrowser()) return null;
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return raw ? (JSON.parse(raw) as unknown) : null;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-function writeJson<T>(key: string, value: T): void {
+function writeJson(key: string, value: unknown): void {
   if (!isBrowser()) return;
   localStorage.setItem(key, JSON.stringify(value));
 }
 
 export function loadSettings(): Settings {
-  const saved = readJson<LegacySettings>(STORAGE_KEYS.settings, {});
-  return normalizeSettings(saved);
+  return normalizeSettings(readRaw(STORAGE_KEYS.settings) as LegacySettings | null);
 }
 
 export function saveSettings(settings: Settings): void {
@@ -38,7 +45,7 @@ export function saveSettings(settings: Settings): void {
 }
 
 export function loadTasks(): Task[] {
-  return readJson<Task[]>(STORAGE_KEYS.tasks, []);
+  return normalizeTasks(readRaw(STORAGE_KEYS.tasks));
 }
 
 export function saveTasks(tasks: Task[]): void {
@@ -46,32 +53,35 @@ export function saveTasks(tasks: Task[]): void {
 }
 
 export function loadHabits(): Habit[] {
-  return readJson<Habit[]>(STORAGE_KEYS.habits, []);
+  return normalizeHabits(readRaw(STORAGE_KEYS.habits));
 }
 
 export function saveHabits(habits: Habit[]): void {
   writeJson(STORAGE_KEYS.habits, habits);
 }
 
+/** Oldest first. */
 export function loadSessions(): SessionLog[] {
-  return readJson<SessionLog[]>(STORAGE_KEYS.sessions, []);
+  return normalizeSessions(readRaw(STORAGE_KEYS.sessions));
 }
 
 export function saveSessions(sessions: SessionLog[]): void {
-  writeJson(STORAGE_KEYS.sessions, sessions);
+  writeJson(STORAGE_KEYS.sessions, sessions.slice(-MAX_SESSIONS));
 }
 
 export function appendSession(session: SessionLog): SessionLog[] {
-  const sessions = [...loadSessions(), session];
+  const sessions = [...loadSessions(), session].slice(-MAX_SESSIONS);
   saveSessions(sessions);
   return sessions;
 }
 
-export function loadTimerState(): PersistedTimerState | null {
-  return readJson<PersistedTimerState | null>(STORAGE_KEYS.timer, null);
+export function loadTimerState(settings: Settings = loadSettings()): TimerState | null {
+  return normalizeTimerState(readRaw(STORAGE_KEYS.timer), (phase) =>
+    getPhaseDurationSec(phase, settings),
+  );
 }
 
-export function saveTimerState(state: PersistedTimerState | null): void {
+export function saveTimerState(state: TimerState | null): void {
   if (state === null) {
     if (isBrowser()) localStorage.removeItem(STORAGE_KEYS.timer);
     return;
@@ -80,7 +90,7 @@ export function saveTimerState(state: PersistedTimerState | null): void {
 }
 
 export function loadActiveTaskId(): string | null {
-  const id = readJson<string | null>(STORAGE_KEYS.activeTask, null);
+  const id = readRaw(STORAGE_KEYS.activeTask);
   return typeof id === "string" && id ? id : null;
 }
 
@@ -93,20 +103,39 @@ export function saveActiveTaskId(id: string | null): void {
   writeJson(STORAGE_KEYS.activeTask, id);
 }
 
+/**
+ * Rewrites stored data in the current layout once per schema version.
+ * Loading already upgrades old records on the fly; this just makes what is
+ * on disk match DATA_MODEL.md, so it can be read without the upgrade code.
+ */
+export function migrateStorage(): void {
+  if (!isBrowser()) return;
+  const stored = readRaw(STORAGE_KEYS.schemaVersion);
+  if (typeof stored === "number" && stored >= SCHEMA_VERSION) return;
+  const settings = loadSettings();
+  if (localStorage.getItem(STORAGE_KEYS.settings) !== null) saveSettings(settings);
+  if (localStorage.getItem(STORAGE_KEYS.tasks) !== null) saveTasks(loadTasks());
+  if (localStorage.getItem(STORAGE_KEYS.habits) !== null) saveHabits(loadHabits());
+  if (localStorage.getItem(STORAGE_KEYS.sessions) !== null) saveSessions(loadSessions());
+  if (localStorage.getItem(STORAGE_KEYS.timer) !== null) saveTimerState(loadTimerState(settings));
+  writeJson(STORAGE_KEYS.schemaVersion, SCHEMA_VERSION);
+}
+
 export type BackupPayload = {
-  version: 1;
+  /** Backup file format. 1 = before schema 2 (old timer layout), 2 = current. */
+  version: 1 | 2;
   exportedAt: string;
   settings: Settings;
   tasks: Task[];
   habits: Habit[];
   sessions: SessionLog[];
-  timer: PersistedTimerState | null;
+  timer: TimerState | null;
   activeTaskId: string | null;
 };
 
 export function exportBackup(): BackupPayload {
   return {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     settings: loadSettings(),
     tasks: loadTasks(),
@@ -119,17 +148,23 @@ export function exportBackup(): BackupPayload {
 
 export function importBackup(raw: unknown): boolean {
   if (!raw || typeof raw !== "object") return false;
-  const data = raw as Partial<BackupPayload>;
-  if (data.version !== 1) return false;
+  const data = raw as Partial<Record<keyof BackupPayload, unknown>>;
+  if (data.version !== 1 && data.version !== 2) return false;
   if (!Array.isArray(data.tasks) || !Array.isArray(data.habits) || !Array.isArray(data.sessions)) {
     return false;
   }
-  saveSettings(normalizeSettings((data.settings ?? {}) as LegacySettings));
-  saveTasks(data.tasks);
-  saveHabits(data.habits);
-  saveSessions(data.sessions);
-  saveTimerState(data.timer ?? null);
-  saveActiveTaskId(data.activeTaskId ?? null);
+  const settings = normalizeSettings(data.settings as LegacySettings | null);
+  const tasks = normalizeTasks(data.tasks);
+  saveSettings(settings);
+  saveTasks(tasks);
+  saveHabits(normalizeHabits(data.habits));
+  saveSessions(normalizeSessions(data.sessions));
+  saveTimerState(
+    normalizeTimerState(data.timer, (phase) => getPhaseDurationSec(phase, settings)),
+  );
+  const activeId = typeof data.activeTaskId === "string" ? data.activeTaskId : null;
+  saveActiveTaskId(activeId && tasks.some((t) => t.id === activeId) ? activeId : null);
+  writeJson(STORAGE_KEYS.schemaVersion, SCHEMA_VERSION);
   return true;
 }
 
@@ -139,3 +174,7 @@ export function clearAllData(): void {
     localStorage.removeItem(key);
   }
 }
+
+// Upgrade stored data as soon as this module loads in the browser, before
+// any hook reads it. On the server (static export) this is a no-op.
+migrateStorage();

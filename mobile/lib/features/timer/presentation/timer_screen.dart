@@ -287,7 +287,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     final c = context.colors;
     final phaseColor = session.phase.isBreak ? c.breakColor : c.accent;
     final round = ref.read(pomodoroProvider.notifier).displayRound(settings);
-    final interval = settings.longBreakEvery;
+    final interval = settings.longBreakInterval;
 
     String ctaLabel;
     switch (session.status) {

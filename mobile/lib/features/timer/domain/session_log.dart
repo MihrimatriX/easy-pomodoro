@@ -1,3 +1,4 @@
+import '../../../core/storage/json_fields.dart';
 import 'pomodoro_phase.dart';
 
 class SessionLog {
@@ -19,17 +20,27 @@ class SessionLog {
         'id': id,
         'phase': phase.name,
         'durationSec': durationSec,
-        'completedAt': completedAt.toIso8601String(),
+        'completedAt': isoUtc(completedAt),
         if (taskId != null) 'taskId': taskId,
       };
 
-  factory SessionLog.fromJson(Map<String, dynamic> json) {
+  /// Returns null for a record that cannot be used, so one bad entry does not
+  /// throw away the whole history.
+  static SessionLog? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final rawId = json['id'];
+    final id = nonEmptyString(rawId) ?? (rawId is num ? '$rawId' : null);
+    final completedAt = parseInstant(json['completedAt']);
+    final durationSec = asInt(json['durationSec']);
+    if (id == null || completedAt == null || durationSec == null || durationSec <= 0) {
+      return null;
+    }
     return SessionLog(
-      id: json['id'] as String,
+      id: id,
       phase: PomodoroPhaseX.fromStorage(json['phase'] as String?),
-      durationSec: (json['durationSec'] as num).toInt(),
-      completedAt: DateTime.parse(json['completedAt'] as String),
-      taskId: json['taskId'] as String?,
+      durationSec: durationSec,
+      completedAt: completedAt,
+      taskId: nonEmptyString(json['taskId']),
     );
   }
 }
