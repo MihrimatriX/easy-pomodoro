@@ -232,7 +232,7 @@ class SettingsScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Easy Productivity\nEasy Pomodoro companion\n\u00c7evrimd\u0131\u015f\u0131 \u00b7 hesaps\u0131z',
+                'Easy Productivity\n\u00c7evrimd\u0131\u015f\u0131 \u00b7 hesaps\u0131z',
                 style: GoogleFonts.dmSans(
                   height: 1.5,
                   color: c.textSecondary,

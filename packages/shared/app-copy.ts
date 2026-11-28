@@ -1,4 +1,5 @@
-export const APP_NAME = "Neo Pomodoro";
+/** The app name everywhere (web, desktop, mobile). Code and storage keep "easy-pomodoro". */
+export const APP_NAME = "Easy Productivity";
 export const APP_TAGLINE = "Odaklan. Kişiselleştir. İlerlemeni gör.";
 
 export const APP_DESCRIPTION =

@@ -1,3 +1,5 @@
+import { APP_NAME } from "../app-copy";
+
 export type LocaleId = "tr" | "en";
 
 export const LOCALES: { id: LocaleId; label: string; flag: string }[] = [
@@ -6,7 +8,7 @@ export const LOCALES: { id: LocaleId; label: string; flag: string }[] = [
 ];
 
 const tr = {
-  appName: "Neo Pomodoro",
+  appName: APP_NAME,
   tagline: "Odaklan. Kişiselleştir. İlerlemeni gör.",
   taglineShort: "Odaklan. Kişiselleştir.",
   goodMorning: "Günaydın",
@@ -169,7 +171,7 @@ const tr = {
 } as const;
 
 const en: Record<keyof typeof tr, string> = {
-  appName: "Neo Pomodoro",
+  appName: APP_NAME,
   tagline: "Focus. Personalize. Track your progress.",
   taglineShort: "Focus. Personalize.",
   goodMorning: "Good morning",

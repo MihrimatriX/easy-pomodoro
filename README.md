@@ -10,7 +10,7 @@ Pomodoro zamanlayıcı, görev listesi ve alışkanlık takibini tek ekranda top
 
 Hesap, bulut ya da reklam yok. Her şey cihazında kalıyor.
 
-Web ve masaüstü sürümleri uygulamada "Neo Pomodoro" adıyla, Flutter sürümü "Easy Productivity" adıyla görünüyor.
+Uygulama web, masaüstü ve mobilde "Easy Productivity" adıyla görünüyor. Repo, npm paketleri ve depolama anahtarları teknik nedenlerle `easy-pomodoro` adını koruyor.
 
 Varsayılan görünüm mavi-beyaz bir neomorphism (soft UI) teması. Ayarlardan başka yüzey stillerine ve karanlık moda geçebilirsin.
 
@@ -174,6 +174,7 @@ Flutter tarafındaki karşılığı `mobile/README.md` içindeki "Yüzey stiller
 | `npm run build` | Web production build |
 | `npm run start` | Web production sunucusu |
 | `npm run lint` | ESLint (web) |
+| `npm test` | Ortak veri kuralı testleri (Vitest) |
 | `npm run desktop` | Electron, gerekirse Next.js ile birlikte |
 | `npm run docker:up` | Web'i Docker Compose ile ayağa kaldırır |
 | `npm run docker:down` | Compose'u durdurur |
@@ -198,8 +199,21 @@ Chrome'da siteyi aç (canlı sürüm ya da `npm run build && npm start`), menüd
 
 İş mantığı `packages/shared` altına gidiyor. Web arayüzü `apps/web/src`, mobil uygulama `mobile/` (Flutter) içinde. Web'de neomorphism için hazır sınıfları kullan (`neo-surface`, `neo-inset` vb.).
 
+### Veri modeli
+
+Saklanan her kayıt (ayarlar, görevler, alışkanlıklar, seanslar, zamanlayıcı) [DATA_MODEL.md](DATA_MODEL.md) içinde tablo olarak anlatılıyor. Web (TypeScript) ve mobil (Dart) aynı anahtarları ve aynı JSON şeklini kullanıyor.
+
+İki tarafın aynı kurallara uyduğunu `contract/fixtures/` altındaki örnekler kontrol ediyor. Aynı dosyaları iki test birden okuyor:
+
+```bash
+npm test                     # packages/shared/contract.test.ts
+cd mobile && flutter test    # mobile/test/contract_test.dart
+```
+
+Modeli değiştirirken DATA_MODEL.md sonundaki adımları izle. CI (`.github/workflows/ci.yml`) her PR'da web için lint, test ve build, mobil için analyze ve test çalıştırıyor.
+
 ## Gizlilik
 
 Uygulama tamamen yerel çalışıyor. Hesap ya da kayıt yok, veriler hiçbir sunucuya gitmiyor, analitik veya izleme SDK'sı ve üçüncü taraf API çağrısı yok.
 
-Web verileri `localStorage`'da, mobil veriler AsyncStorage'da tutuluyor. Tarayıcı ya da uygulama verilerini temizlersen kayıtlar da silinir.
+Web verileri `localStorage`'da, mobil veriler `SharedPreferences`'ta tutuluyor. Tarayıcı ya da uygulama verilerini temizlersen kayıtlar da silinir.

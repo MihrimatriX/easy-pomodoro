@@ -8,7 +8,7 @@ function createWindow() {
     height: 860,
     minWidth: 390,
     minHeight: 700,
-    title: "Neo Pomodoro",
+    title: "Easy Productivity",
     autoHideMenuBar: true,
     backgroundColor: "#e8eef8",
   });

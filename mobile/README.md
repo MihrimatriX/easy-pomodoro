@@ -1,4 +1,4 @@
-# Easy Pomodoro / Easy Productivity (Flutter)
+# Easy Productivity (Flutter)
 
 Çevrimdışı, hesapsız Pomodoro + alışkanlık mobil uygulaması.
 Neo-terracotta soft UI (Tasarımcı).
@@ -74,4 +74,6 @@ olduğu için ilk açılış internet gerektirmez.
 ## Not
 
 Bu, projenin tek mobil istemcisi. Web ve masaüstü uygulamaları `apps/` altında.
-Android label: **Easy Pomodoro**. MaterialApp title: **Easy Productivity**.
+Uygulama adı her yerde **Easy Productivity** (Android label, iOS display name, MaterialApp title). Paket adı `easy_pomodoro` teknik nedenle aynı kalıyor.
+
+Veri modeli ve web ile ortak kurallar: [DATA_MODEL.md](../DATA_MODEL.md).
