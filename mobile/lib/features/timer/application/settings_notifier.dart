@@ -22,14 +22,17 @@ class SettingsNotifier extends Notifier<PomodoroSettings> {
     await ref.read(appStorageProvider).saveSettings(next);
   }
 
-  Future<void> setFocusMin(int v) =>
-      update(state.copyWith(focusMin: v.clamp(1, 120)));
-  Future<void> setShortBreakMin(int v) =>
-      update(state.copyWith(shortBreakMin: v.clamp(1, 60)));
-  Future<void> setLongBreakMin(int v) =>
-      update(state.copyWith(longBreakMin: v.clamp(1, 60)));
-  Future<void> setLongBreakEvery(int v) =>
-      update(state.copyWith(longBreakEvery: v.clamp(1, 12)));
+  Future<void> setFocusMin(int v) => update(state.copyWith(
+      focusMin: v.clamp(SettingsLimits.focusMin.min, SettingsLimits.focusMin.max)));
+  Future<void> setShortBreakMin(int v) => update(state.copyWith(
+      shortBreakMin: v.clamp(
+          SettingsLimits.shortBreakMin.min, SettingsLimits.shortBreakMin.max)));
+  Future<void> setLongBreakMin(int v) => update(state.copyWith(
+      longBreakMin: v.clamp(
+          SettingsLimits.longBreakMin.min, SettingsLimits.longBreakMin.max)));
+  Future<void> setLongBreakInterval(int v) => update(state.copyWith(
+      longBreakInterval: v.clamp(SettingsLimits.longBreakInterval.min,
+          SettingsLimits.longBreakInterval.max)));
   Future<void> setAutoStart(bool v) => update(state.copyWith(autoStart: v));
   Future<void> setSound(bool v) => update(state.copyWith(sound: v));
   Future<void> setNotifications(bool v) =>

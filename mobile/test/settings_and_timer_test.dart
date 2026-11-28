@@ -12,7 +12,7 @@ void main() {
         focusMin: 50,
         shortBreakMin: 10,
         longBreakMin: 30,
-        longBreakEvery: 3,
+        longBreakInterval: 3,
         autoStart: false,
         sound: false,
         notifications: false,
@@ -41,18 +41,15 @@ void main() {
   group('TimerSession', () {
     test('every Nth focus goes to a long break', () {
       var count = 0;
-      var cycle = 0;
       final phases = <PomodoroPhase>[];
       for (var i = 0; i < 4; i++) {
         final next = TimerSession.nextPhase(
           current: PomodoroPhase.focus,
           pomodoroCount: count,
-          focusCompletedInCycle: cycle,
-          longBreakEvery: 4,
+          longBreakInterval: 4,
         );
         phases.add(next.phase);
         count = next.pomodoroCount;
-        cycle = next.focusCompletedInCycle;
       }
       expect(phases, [
         PomodoroPhase.shortBreak,
@@ -60,15 +57,14 @@ void main() {
         PomodoroPhase.shortBreak,
         PomodoroPhase.longBreak,
       ]);
-      expect(cycle, 0);
+      expect(count, 4);
     });
 
     test('skipping focus does not count a tomato', () {
       final next = TimerSession.nextPhase(
         current: PomodoroPhase.focus,
         pomodoroCount: 2,
-        focusCompletedInCycle: 2,
-        longBreakEvery: 4,
+        longBreakInterval: 4,
         countFocus: false,
       );
       expect(next.phase, PomodoroPhase.shortBreak);

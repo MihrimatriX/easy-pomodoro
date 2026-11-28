@@ -6,7 +6,6 @@ import {
   APP_PILLARS,
   APP_TAGLINE,
 } from "@shared/app-copy";
-import "@shared/self-check";
 
 export default function Home() {
   return (

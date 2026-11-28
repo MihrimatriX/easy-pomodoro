@@ -63,9 +63,7 @@ class PomodoroNotifier extends Notifier<TimerSession> {
   @override
   TimerSession build() {
     final settings = ref.read(settingsProvider);
-    final loaded = _storage.loadTimer(
-      fallbackDuration: settings.durationSecFor(PomodoroPhase.focus),
-    );
+    final loaded = _storage.loadTimer(settings);
     ref.listen<PomodoroSettings>(settingsProvider, (prev, next) {
       // Durations only — theme/sound must not reload timer snapshot.
       if (prev?.focusMin != next.focusMin ||
@@ -198,9 +196,14 @@ class PomodoroNotifier extends Notifier<TimerSession> {
 
       if (state.phase == PomodoroPhase.focus) {
         final activeTaskId = ref.read(activeTaskIdProvider);
+        // Log when the phase really ended, not when the app woke up.
+        final now = DateTime.now();
+        final endedAt = state.endsAt;
         await ref.read(historyProvider.notifier).addFocusSession(
               durationSec: state.duration,
               taskId: activeTaskId,
+              completedAt:
+                  endedAt != null && endedAt.isBefore(now) ? endedAt : now,
             );
         await _autoMarkLinkedHabit(activeTaskId);
         ref.read(pendingHabitPromptProvider.notifier).offer();
@@ -234,8 +237,7 @@ class PomodoroNotifier extends Notifier<TimerSession> {
     final next = TimerSession.nextPhase(
       current: state.phase,
       pomodoroCount: state.pomodoroCount,
-      focusCompletedInCycle: state.focusCompletedInCycle,
-      longBreakEvery: _settings.longBreakEvery,
+      longBreakInterval: _settings.longBreakInterval,
       countFocus: countFocus,
     );
     final duration = _settings.durationSecFor(next.phase);
@@ -246,7 +248,6 @@ class PomodoroNotifier extends Notifier<TimerSession> {
       status: auto ? TimerStatus.running : TimerStatus.idle,
       startedAt: auto ? DateTime.now() : null,
       duration: duration,
-      focusCompletedInCycle: next.focusCompletedInCycle,
       pomodoroCount: next.pomodoroCount,
     );
     await _persist();
@@ -262,9 +263,10 @@ class PomodoroNotifier extends Notifier<TimerSession> {
     await _persist();
   }
 
+  /// Which focus session of the current cycle this is (1-based).
   int displayRound(PomodoroSettings settings) {
-    final interval = settings.longBreakEvery < 1 ? 1 : settings.longBreakEvery;
-    final inCycle = state.focusCompletedInCycle;
-    return (inCycle % interval) + 1;
+    final interval =
+        settings.longBreakInterval < 1 ? 1 : settings.longBreakInterval;
+    return (state.pomodoroCount % interval) + 1;
   }
 }

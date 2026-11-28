@@ -45,6 +45,7 @@ Future<void> bootstrap() async {
 
   final prefs = await SharedPreferences.getInstance();
   final storage = AppStorage(prefs);
+  await storage.migrate();
   const seedDemo = bool.fromEnvironment('SEED_DEMO', defaultValue: false);
   if (seedDemo) {
     await seedDemoIfEmpty(storage);

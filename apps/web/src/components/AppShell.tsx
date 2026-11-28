@@ -65,8 +65,8 @@ function AppShellInner({
   const { stats, logSession, deleteSession } = useStats();
 
   const handlePhaseComplete = useCallback(
-    (completedPhase: Phase, durationSec: number) => {
-      logSession(completedPhase, durationSec, activeTaskId ?? undefined);
+    (completedPhase: Phase, durationSec: number, completedAt: string) => {
+      logSession(completedPhase, durationSec, activeTaskId ?? undefined, completedAt);
     },
     [logSession, activeTaskId],
   );

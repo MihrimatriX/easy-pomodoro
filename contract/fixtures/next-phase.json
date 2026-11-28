@@ -1,0 +1,14 @@
+{
+  "description": "What comes after a phase ends. Input: the phase that ended, the focus count before it, the long break interval, and whether the focus session counts (false = skipped).",
+  "cases": [
+    { "name": "1st focus -> short break", "current": "focus", "pomodoroCount": 0, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "shortBreak", "pomodoroCount": 1 } },
+    { "name": "4th focus -> long break", "current": "focus", "pomodoroCount": 3, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "longBreak", "pomodoroCount": 4 } },
+    { "name": "8th focus -> long break", "current": "focus", "pomodoroCount": 7, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "longBreak", "pomodoroCount": 8 } },
+    { "name": "5th focus -> short break", "current": "focus", "pomodoroCount": 4, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "shortBreak", "pomodoroCount": 5 } },
+    { "name": "skipped focus is not counted", "current": "focus", "pomodoroCount": 3, "longBreakInterval": 4, "countFocus": false, "expected": { "phase": "shortBreak", "pomodoroCount": 3 } },
+    { "name": "short break -> focus", "current": "shortBreak", "pomodoroCount": 2, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "focus", "pomodoroCount": 2 } },
+    { "name": "long break -> focus", "current": "longBreak", "pomodoroCount": 4, "longBreakInterval": 4, "countFocus": true, "expected": { "phase": "focus", "pomodoroCount": 4 } },
+    { "name": "interval 1: every focus -> long break", "current": "focus", "pomodoroCount": 0, "longBreakInterval": 1, "countFocus": true, "expected": { "phase": "longBreak", "pomodoroCount": 1 } },
+    { "name": "interval 0 is treated as 1", "current": "focus", "pomodoroCount": 5, "longBreakInterval": 0, "countFocus": true, "expected": { "phase": "longBreak", "pomodoroCount": 6 } }
+  ]
+}

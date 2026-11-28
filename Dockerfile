@@ -6,7 +6,7 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 
-# ponytail: lockfile still lists mobile/desktop; shrink workspaces so alpine skips Expo/Electron. Split a web-only lock to use npm ci.
+# Lockfile also lists the desktop workspace; shrink workspaces so alpine skips Electron. Split a web-only lock to use npm ci.
 RUN node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.workspaces=['apps/web','packages/*']; fs.writeFileSync('package.json', JSON.stringify(p));" \
   && npm install --workspace=@easy-pomodoro/web --include-workspace-root
 

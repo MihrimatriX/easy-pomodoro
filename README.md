@@ -10,7 +10,7 @@ Pomodoro zamanlayıcı, görev listesi ve alışkanlık takibini tek ekranda top
 
 Hesap, bulut ya da reklam yok. Her şey cihazında kalıyor.
 
-Web, Expo ve masaüstü sürümleri uygulamada "Neo Pomodoro" adıyla, Flutter sürümü "Easy Productivity" adıyla görünüyor.
+Uygulama web, masaüstü ve mobilde "Easy Productivity" adıyla görünüyor. Repo, npm paketleri ve depolama anahtarları teknik nedenlerle `easy-pomodoro` adını koruyor.
 
 Varsayılan görünüm mavi-beyaz bir neomorphism (soft UI) teması. Ayarlardan başka yüzey stillerine ve karanlık moda geçebilirsin.
 
@@ -28,19 +28,17 @@ Proje bir npm workspaces monoreposu. Ortak iş mantığı `packages/shared` alt�
 | Katman | Teknoloji |
 |--------|-----------|
 | Web / PWA | Next.js 16 + React 19, `apps/web` |
-| Mobil (Expo) | Expo 57 / React Native, `apps/mobile` |
-| Mobil (Flutter) | Flutter, `mobile/` (npm workspace'in dışında) |
+| Mobil | Flutter, `mobile/` (npm workspace'in dışında) |
 | Masaüstü | Electron, `apps/desktop` (web'i `localhost:3000` üzerinden açar) |
 | Ortak mantık | TypeScript, `packages/shared` |
 
-Web bileşenleri DOM'a bağlı olduğu için React Native onları kullanamıyor. Paylaşılan kısım zamanlayıcı, alışkanlık ve tarih hesapları.
+`packages/shared` web ve masaüstünün ortak TypeScript mantığı (zamanlayıcı, alışkanlık ve tarih hesapları). Flutter uygulaması aynı veri modelini Dart'ta ayrıca uyguluyor.
 
 Masaüstü için Tauri yerine Electron seçildi, çünkü geliştirme makinesinde Rust/`cargo` kurulu değildi. İstenirse ileride `apps/desktop` yerine Tauri eklenebilir.
 
 ```
 easy-pomodoro/
 ├── apps/web/         Next.js 16, React 19, Tailwind 4
-├── apps/mobile/      Expo / React Native
 ├── apps/desktop/     Electron kabuğu
 ├── mobile/           Flutter uygulaması
 ├── packages/shared/  Platformdan bağımsız TypeScript mantık
@@ -49,7 +47,7 @@ easy-pomodoro/
 
 ## Kurulum
 
-Node.js 20+ ve npm 10+ gerekiyor. Mobil için Expo Go, Android Studio ya da Xcode lazım.
+Node.js 20+ ve npm 10+ gerekiyor. Mobil için Flutter SDK ile Android Studio ya da Xcode lazım.
 
 ```powershell
 git clone https://github.com/MihrimatriX/easy-pomodoro.git
@@ -106,14 +104,6 @@ npx serve apps/web/out
 
 `public/` altındaki bir dosyaya kodda elle yol yazıyorsan başına `BASE_PATH` ekle (`apps/web/src/lib/seo.ts`). Eklemezsen github.io'da o dosya 404 verir.
 
-### Mobil (Expo)
-
-```powershell
-npm run mobile
-```
-
-QR kodu Expo Go ile okut. Android emülatör için `npm run android`.
-
 ### Mobil (Flutter)
 
 ```bash
@@ -142,12 +132,15 @@ Service worker sadece web production build'inde (GitHub Pages dahil) açık. Ele
 | Arka planda da doğru kalan sayaç (`endTime`) | ✅ | ✅ |
 | Görev ekleme, düzenleme, silme | ✅ | ✅ |
 | Alışkanlık takibi | ✅ | ✅ |
-| İstatistikler | ✅ | ✅ |
-| 6 UI stili + karanlık mod | ✅ | palet |
-| TR / EN | ✅ | ✅ |
-| Ses + bildirim | ✅ | — |
+| Görevi alışkanlığa bağlama | — | ✅ |
+| İstatistikler / geçmiş | ✅ | ✅ |
+| Yüzey stilleri + karanlık mod | 6 stil | 3 stil + palet |
+| TR / EN | ✅ | sadece TR |
+| Ses + bildirim | ✅ | ✅ |
 | PWA / offline cache | ✅ | — |
 | Veri dışa/içe aktarma ve sıfırlama | ✅ | — |
+
+Mobil sütunu Flutter uygulamasını (`mobile/`) gösteriyor.
 
 ## Tasarım
 
@@ -181,8 +174,7 @@ Flutter tarafındaki karşılığı `mobile/README.md` içindeki "Yüzey stiller
 | `npm run build` | Web production build |
 | `npm run start` | Web production sunucusu |
 | `npm run lint` | ESLint (web) |
-| `npm run mobile` | Expo'yu başlatır |
-| `npm run android` | Expo Android |
+| `npm test` | Ortak veri kuralı testleri (Vitest) |
 | `npm run desktop` | Electron, gerekirse Next.js ile birlikte |
 | `npm run docker:up` | Web'i Docker Compose ile ayağa kaldırır |
 | `npm run docker:down` | Compose'u durdurur |
@@ -205,10 +197,23 @@ Chrome'da siteyi aç (canlı sürüm ya da `npm run build && npm start`), menüd
 
 ## Geliştirici notları
 
-İş mantığı `packages/shared` altına gidiyor. Web arayüzü `apps/web/src`, Expo arayüzü `apps/mobile` içinde. Web'de neomorphism için hazır sınıfları kullan (`neo-surface`, `neo-inset` vb.).
+İş mantığı `packages/shared` altına gidiyor. Web arayüzü `apps/web/src`, mobil uygulama `mobile/` (Flutter) içinde. Web'de neomorphism için hazır sınıfları kullan (`neo-surface`, `neo-inset` vb.).
+
+### Veri modeli
+
+Saklanan her kayıt (ayarlar, görevler, alışkanlıklar, seanslar, zamanlayıcı) [DATA_MODEL.md](DATA_MODEL.md) içinde tablo olarak anlatılıyor. Web (TypeScript) ve mobil (Dart) aynı anahtarları ve aynı JSON şeklini kullanıyor.
+
+İki tarafın aynı kurallara uyduğunu `contract/fixtures/` altındaki örnekler kontrol ediyor. Aynı dosyaları iki test birden okuyor:
+
+```bash
+npm test                     # packages/shared/contract.test.ts
+cd mobile && flutter test    # mobile/test/contract_test.dart
+```
+
+Modeli değiştirirken DATA_MODEL.md sonundaki adımları izle. CI (`.github/workflows/ci.yml`) her PR'da web için lint, test ve build, mobil için analyze ve test çalıştırıyor.
 
 ## Gizlilik
 
 Uygulama tamamen yerel çalışıyor. Hesap ya da kayıt yok, veriler hiçbir sunucuya gitmiyor, analitik veya izleme SDK'sı ve üçüncü taraf API çağrısı yok.
 
-Web verileri `localStorage`'da, mobil veriler AsyncStorage'da tutuluyor. Tarayıcı ya da uygulama verilerini temizlersen kayıtlar da silinir.
+Web verileri `localStorage`'da, mobil veriler `SharedPreferences`'ta tutuluyor. Tarayıcı ya da uygulama verilerini temizlersen kayıtlar da silinir.

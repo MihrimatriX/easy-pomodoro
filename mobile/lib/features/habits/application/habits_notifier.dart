@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/ids.dart';
+import '../../tasks/application/tasks_notifier.dart';
 import '../../timer/application/settings_notifier.dart';
 import '../../timer/domain/session_log.dart';
 import '../domain/habit.dart';
@@ -24,7 +26,7 @@ class HabitsNotifier extends Notifier<List<Habit>> {
     int targetPerWeek = 7,
   }) async {
     final habit = Habit(
-      id: '${DateTime.now().millisecondsSinceEpoch}',
+      id: createId(),
       title: title.trim(),
       emoji: emoji,
       completions: const [],
@@ -40,8 +42,10 @@ class HabitsNotifier extends Notifier<List<Habit>> {
     ]);
   }
 
+  /// Also clears the link from any task that pointed to this habit.
   Future<void> delete(String id) async {
     await _persist(state.where((h) => h.id != id).toList());
+    await ref.read(tasksProvider.notifier).unlinkHabit(id);
   }
 
   Future<void> toggleToday(String id) async {

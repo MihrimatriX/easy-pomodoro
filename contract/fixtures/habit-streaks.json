@@ -1,0 +1,156 @@
+{
+  "description": "Current and best streak for a habit on a given day. 2026-11-23 is a Monday, 2026-11-28 a Saturday. With a weekly target of N, up to 7 - N missed days per calendar week (Mon-Sun) keep the streak alive without adding to it.",
+  "cases": [
+    {
+      "name": "no completions",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [],
+      "expected": {
+        "current": 0,
+        "best": 0
+      }
+    },
+    {
+      "name": "done today only",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [
+        "2026-11-28"
+      ],
+      "expected": {
+        "current": 1,
+        "best": 1
+      }
+    },
+    {
+      "name": "today not done yet keeps yesterday's streak",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [
+        "2026-11-26",
+        "2026-11-27"
+      ],
+      "expected": {
+        "current": 2,
+        "best": 2
+      }
+    },
+    {
+      "name": "daily: one missed day breaks it",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-27",
+        "2026-11-28"
+      ],
+      "expected": {
+        "current": 2,
+        "best": 2
+      }
+    },
+    {
+      "name": "daily: best is kept after a break",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-27"
+      ],
+      "expected": {
+        "current": 1,
+        "best": 4
+      }
+    },
+    {
+      "name": "3 per week: 3 days done with gaps is one streak",
+      "today": "2026-11-28",
+      "targetPerWeek": 3,
+      "completions": [
+        "2026-11-23",
+        "2026-11-25",
+        "2026-11-27"
+      ],
+      "expected": {
+        "current": 3,
+        "best": 3
+      }
+    },
+    {
+      "name": "3 per week: target met two weeks in a row",
+      "today": "2026-11-28",
+      "targetPerWeek": 3,
+      "completions": [
+        "2026-11-16",
+        "2026-11-18",
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-25",
+        "2026-11-27"
+      ],
+      "expected": {
+        "current": 6,
+        "best": 6
+      }
+    },
+    {
+      "name": "5 per week: 3rd miss in a week breaks it",
+      "today": "2026-11-28",
+      "targetPerWeek": 5,
+      "completions": [
+        "2026-11-23",
+        "2026-11-27",
+        "2026-11-28"
+      ],
+      "expected": {
+        "current": 2,
+        "best": 2
+      }
+    },
+    {
+      "name": "5 per week: 2 misses in a week are fine",
+      "today": "2026-11-28",
+      "targetPerWeek": 5,
+      "completions": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-26",
+        "2026-11-28"
+      ],
+      "expected": {
+        "current": 4,
+        "best": 4
+      }
+    },
+    {
+      "name": "future completions are ignored",
+      "today": "2026-11-28",
+      "targetPerWeek": 7,
+      "completions": [
+        "2026-11-28",
+        "2026-11-30"
+      ],
+      "expected": {
+        "current": 1,
+        "best": 1
+      }
+    },
+    {
+      "name": "missing target means every day",
+      "today": "2026-11-28",
+      "completions": [
+        "2026-11-26",
+        "2026-11-28"
+      ],
+      "expected": {
+        "current": 1,
+        "best": 1
+      }
+    }
+  ]
+}

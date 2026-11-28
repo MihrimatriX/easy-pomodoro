@@ -30,15 +30,20 @@ export function useStats() {
   }, []);
 
   const logSession = useCallback(
-    (phase: Phase, durationSec: number, taskId?: string) => {
+    (
+      phase: Phase,
+      durationSec: number,
+      taskId?: string,
+      completedAt = new Date().toISOString(),
+    ) => {
       if (phase !== "focus") return;
       const session: SessionLog = {
         id: createId(),
         phase,
         durationSec,
-        taskId,
-        completedAt: new Date().toISOString(),
+        completedAt,
       };
+      if (taskId) session.taskId = taskId;
       const next = appendSession(session);
       setSessions(next);
     },

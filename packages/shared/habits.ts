@@ -49,45 +49,67 @@ export function toggleHabitCompletion(habit: Habit, date: string): Habit {
   };
 }
 
-/** Aktif seri: bugün yapılmadıysa dünden sayar */
-export function getHabitStreak(habit: Habit, today = getTodayKey()): number {
-  const set = new Set(habit.completions);
-  const cursor = new Date(`${today}T12:00:00`);
-
-  if (!set.has(today)) {
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  let streak = 0;
-  while (true) {
-    const key = getTodayKey(cursor);
-    if (!set.has(key)) break;
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
+function parseDay(key: string): Date {
+  return new Date(`${key}T12:00:00`);
 }
 
-export function getBestStreak(habit: Habit): number {
-  if (habit.completions.length === 0) return 0;
+function addDays(key: string, days: number): string {
+  const d = parseDay(key);
+  d.setDate(d.getDate() + days);
+  return getTodayKey(d);
+}
 
-  const sorted = [...habit.completions].sort();
-  let best = 1;
-  let current = 1;
+/** Monday of the calendar week that contains `key`. */
+export function weekStartKey(key: string): string {
+  const offset = (parseDay(key).getDay() + 6) % 7;
+  return addDays(key, -offset);
+}
 
-  for (let i = 1; i < sorted.length; i += 1) {
-    const prev = new Date(`${sorted[i - 1]}T12:00:00`);
-    const curr = new Date(`${sorted[i]}T12:00:00`);
-    const diffDays = Math.round((curr.getTime() - prev.getTime()) / 86400000);
-    if (diffDays === 1) {
+/**
+ * Current and best streak, in days done.
+ *
+ * A habit with a weekly target of N may skip up to 7 − N days in each
+ * calendar week (Monday to Sunday) without breaking the streak. Skipped days
+ * keep the streak alive but do not add to it. With N = 7 every missed day
+ * breaks it. Today never breaks the streak, because the day is not over.
+ */
+export function getHabitStreaks(
+  habit: Habit,
+  today = getTodayKey(),
+): { current: number; best: number } {
+  const done = new Set(habit.completions.filter((d) => d <= today));
+  if (done.size === 0) return { current: 0, best: 0 };
+
+  const allowedMisses = 7 - getHabitTargetPerWeek(habit);
+  const first = [...done].sort()[0];
+  let current = 0;
+  let best = 0;
+  let misses = new Map<string, number>();
+
+  for (let day = first; day <= today; day = addDays(day, 1)) {
+    if (done.has(day)) {
       current += 1;
       best = Math.max(best, current);
-    } else if (diffDays > 1) {
-      current = 1;
+      continue;
+    }
+    if (day === today) break;
+    const week = weekStartKey(day);
+    const count = (misses.get(week) ?? 0) + 1;
+    misses.set(week, count);
+    if (count > allowedMisses) {
+      current = 0;
+      misses = new Map();
     }
   }
+  return { current, best };
+}
 
-  return best;
+export function getHabitStreak(habit: Habit, today = getTodayKey()): number {
+  return getHabitStreaks(habit, today).current;
+}
+
+export function getBestStreak(habit: Habit, today = getTodayKey()): number {
+  return getHabitStreaks(habit, today).best;
 }
 
 export function getWeeklyCompletionCount(habit: Habit, days: string[]): number {
@@ -134,9 +156,10 @@ export type HabitStats = {
 export function getHabitStats(habit: Habit, weekDays: string[]): HabitStats {
   const weekTarget = getHabitTargetPerWeek(habit);
   const weekDone = getWeeklyCompletionCount(habit, weekDays);
+  const streaks = getHabitStreaks(habit);
   return {
-    streak: getHabitStreak(habit),
-    bestStreak: getBestStreak(habit),
+    streak: streaks.current,
+    bestStreak: streaks.best,
     doneToday: isHabitDoneToday(habit),
     weekDone,
     weekTarget,

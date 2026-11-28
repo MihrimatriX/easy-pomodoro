@@ -19,6 +19,7 @@ import {
   importBackup,
 } from "@/lib/storage";
 import { getTodayKey } from "@shared/pomodoro";
+import { SETTINGS_LIMITS } from "@shared/settings";
 import { NeoStepper } from "@/components/NeoStepper";
 import { NeoSelect } from "@/components/NeoSelect";
 import { UiStylePicker } from "@/components/UiStylePicker";
@@ -267,22 +268,29 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           label={t("focusDuration")}
           value={settings.focusMin}
           onChange={(v) => onChange({ focusMin: v })}
+          min={SETTINGS_LIMITS.focusMin.min}
+          max={SETTINGS_LIMITS.focusMin.max}
         />
         <NumberField
           label={t("shortBreak")}
           value={settings.shortBreakMin}
           onChange={(v) => onChange({ shortBreakMin: v })}
+          min={SETTINGS_LIMITS.shortBreakMin.min}
+          max={SETTINGS_LIMITS.shortBreakMin.max}
         />
         <NumberField
           label={t("longBreak")}
           value={settings.longBreakMin}
           onChange={(v) => onChange({ longBreakMin: v })}
+          min={SETTINGS_LIMITS.longBreakMin.min}
+          max={SETTINGS_LIMITS.longBreakMin.max}
         />
         <NumberField
           label={t("longBreakInterval")}
           value={settings.longBreakInterval}
           onChange={(v) => onChange({ longBreakInterval: v })}
-          max={20}
+          min={SETTINGS_LIMITS.longBreakInterval.min}
+          max={SETTINGS_LIMITS.longBreakInterval.max}
         />
       </section>
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/pomodoro_phase.dart';
 import '../domain/session_log.dart';
+import '../../../core/storage/ids.dart';
 import 'settings_notifier.dart';
 
 final historyProvider =
@@ -17,12 +18,13 @@ class HistoryNotifier extends Notifier<List<SessionLog>> {
     required PomodoroPhase phase,
     required int durationSec,
     String? taskId,
+    DateTime? completedAt,
   }) async {
     final log = SessionLog(
-      id: '${DateTime.now().millisecondsSinceEpoch}',
+      id: createId(),
       phase: phase,
       durationSec: durationSec,
-      completedAt: DateTime.now(),
+      completedAt: completedAt ?? DateTime.now(),
       taskId: taskId,
     );
     await ref.read(appStorageProvider).addSession(log);
@@ -33,11 +35,13 @@ class HistoryNotifier extends Notifier<List<SessionLog>> {
   Future<void> addFocusSession({
     required int durationSec,
     String? taskId,
+    DateTime? completedAt,
   }) =>
       addSession(
         phase: PomodoroPhase.focus,
         durationSec: durationSec,
         taskId: taskId,
+        completedAt: completedAt,
       );
 
   void reload() {

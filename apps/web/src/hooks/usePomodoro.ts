@@ -7,10 +7,15 @@ import {
   getPhaseDurationSec,
 } from "@shared/pomodoro";
 import type { Phase, Settings, TimerStatus } from "@shared/types";
-import { loadTimerState, saveTimerState } from "@/lib/storage";
+import { loadSettings, loadTimerState, saveTimerState } from "@/lib/storage";
 
 type PomodoroCallbacks = {
-  onPhaseComplete?: (completedPhase: Phase, durationSec: number) => void;
+  /** `completedAt` is when the phase really ended (ISO, UTC), even if the tab was asleep. */
+  onPhaseComplete?: (
+    completedPhase: Phase,
+    durationSec: number,
+    completedAt: string,
+  ) => void;
   onNotify?: (completedPhase: Phase) => void;
   onSound?: (soundType?: "chime" | "digital" | "bird" | "gong") => void;
 };
@@ -29,6 +34,8 @@ export function usePomodoro(
   const [pomodoroCount, setPomodoroCount] = useState(0);
   const [ready, setReady] = useState(false);
   const endTimeRef = useRef<number | null>(null);
+  /** Length of the current phase as it started; settings may change mid-phase. */
+  const durationSecRef = useRef(getPhaseDurationSec("focus", settings));
   const phaseRef = useRef(phase);
   const statusRef = useRef(status);
   const pomodoroCountRef = useRef(pomodoroCount);
@@ -54,9 +61,10 @@ export function usePomodoro(
       saveTimerState({
         phase: nextPhase,
         status: nextStatus,
-        remainingMs: nextRemainingMs,
+        durationSec: durationSecRef.current,
+        remainingSec: Math.ceil(nextRemainingMs / 1000),
+        endsAt: endTime === null ? null : new Date(endTime).toISOString(),
         pomodoroCount: nextPomodoroCount,
-        endTime,
       });
     },
     [],
@@ -65,6 +73,7 @@ export function usePomodoro(
   const applyPhase = useCallback(
     (nextPhase: Phase, nextPomodoroCount: number, autoStart: boolean) => {
       const duration = getPhaseDurationMs(nextPhase, settingsRef.current);
+      durationSecRef.current = duration / 1000;
       phaseRef.current = nextPhase;
       pomodoroCountRef.current = nextPomodoroCount;
       setPhase(nextPhase);
@@ -96,9 +105,14 @@ export function usePomodoro(
   const completePhase = useCallback(() => {
     const currentPhase = phaseRef.current;
     const currentSettings = settingsRef.current;
-    const durationSec = getPhaseDurationSec(currentPhase, currentSettings);
+    const durationSec = durationSecRef.current;
+    const endedAt = endTimeRef.current ?? Date.now();
 
-    callbacksRef.current.onPhaseComplete?.(currentPhase, durationSec);
+    callbacksRef.current.onPhaseComplete?.(
+      currentPhase,
+      durationSec,
+      new Date(Math.min(endedAt, Date.now())).toISOString(),
+    );
 
     if (currentSettings.notifications) {
       callbacksRef.current.onNotify?.(currentPhase);
@@ -121,7 +135,12 @@ export function usePomodoro(
   });
 
   useEffect(() => {
-    const saved = loadTimerState();
+    // The settings hook loads in its own effect, so on this first pass the
+    // `settings` prop is still the defaults. Use the stored settings, or a
+    // phase that ended while the tab was closed would finish with the wrong
+    // autoStart / sound / notification choices.
+    settingsRef.current = loadSettings();
+    const saved = loadTimerState(settingsRef.current);
     if (!saved) {
       setReady(true);
       return;
@@ -131,23 +150,25 @@ export function usePomodoro(
     setPomodoroCount(saved.pomodoroCount);
     phaseRef.current = saved.phase;
     pomodoroCountRef.current = saved.pomodoroCount;
+    durationSecRef.current = saved.durationSec;
 
-    if (saved.status === "running" && saved.endTime) {
-      const msLeft = saved.endTime - Date.now();
+    if (saved.status === "running" && saved.endsAt) {
+      const endTime = Date.parse(saved.endsAt);
+      endTimeRef.current = endTime;
+      const msLeft = endTime - Date.now();
       if (msLeft <= 0) {
         setRemainingMs(0);
         completePhaseRef.current();
       } else {
-        endTimeRef.current = saved.endTime;
         setRemainingMs(msLeft);
         setStatus("running");
         statusRef.current = "running";
       }
     } else {
-      setRemainingMs(saved.remainingMs);
+      setRemainingMs(saved.remainingSec * 1000);
       setStatus(saved.status);
       statusRef.current = saved.status;
-      endTimeRef.current = saved.endTime;
+      endTimeRef.current = null;
     }
     setReady(true);
   }, []);
@@ -156,6 +177,7 @@ export function usePomodoro(
     if (!ready || statusRef.current !== "idle") return;
     const nextPhase = phaseRef.current;
     const duration = getPhaseDurationMs(nextPhase, settingsRef.current);
+    durationSecRef.current = duration / 1000;
     setRemainingMs(duration);
     persistState(nextPhase, "idle", duration, pomodoroCountRef.current, null);
   }, [
@@ -240,6 +262,7 @@ export function usePomodoro(
 
   const reset = useCallback(() => {
     const duration = getPhaseDurationMs(phaseRef.current, settingsRef.current);
+    durationSecRef.current = duration / 1000;
     endTimeRef.current = null;
     setRemainingMs(duration);
     statusRef.current = "idle";

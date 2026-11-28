@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/ids.dart';
 import '../../timer/application/settings_notifier.dart';
 import '../domain/task.dart';
 
@@ -28,7 +29,7 @@ class TasksNotifier extends Notifier<List<Task>> {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
     final task = Task(
-      id: '${DateTime.now().millisecondsSinceEpoch}',
+      id: createId(),
       title: trimmed,
       completed: false,
       createdAt: DateTime.now(),
@@ -57,6 +58,14 @@ class TasksNotifier extends Notifier<List<Task>> {
     if (active == id) {
       await ref.read(activeTaskIdProvider.notifier).set(null);
     }
+  }
+
+  Future<void> unlinkHabit(String habitId) async {
+    if (!state.any((t) => t.linkedHabitId == habitId)) return;
+    await _persist([
+      for (final t in state)
+        t.linkedHabitId == habitId ? t.copyWith(clearLinkedHabitId: true) : t,
+    ]);
   }
 
   Task? byId(String? id) {
