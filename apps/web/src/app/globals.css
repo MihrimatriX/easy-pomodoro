@@ -301,7 +301,9 @@ input[type="number"] {
 .timer-ring circle {
   fill: none;
   stroke-width: 6;
-  vector-effect: non-scaling-stroke;
+  /* No vector-effect: non-scaling-stroke here. It moves dash lengths to screen
+     pixels, so strokeDasharray (user units) no longer matches the ring and a
+     stray arc shows up at 0% progress. */
 }
 
 .timer-ring .track {
