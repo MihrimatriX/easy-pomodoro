@@ -14,12 +14,28 @@ function computeStats(sessions: SessionLog[]) {
   const totalFocusMinutes = Math.round(
     focusSessions.reduce((sum, s) => sum + s.durationSec, 0) / 60,
   );
-  const last7Days = getLast7Days().map((day) => ({
+  const weekDays = getLast7Days();
+  const minutesOn = (days: string[]) =>
+    Math.round(
+      focusSessions
+        .filter((s) => days.includes(sessionDayKey(s.completedAt)))
+        .reduce((sum, s) => sum + s.durationSec, 0) / 60,
+    );
+  const todayFocusMinutes = minutesOn([today]);
+  const weekFocusMinutes = minutesOn(weekDays);
+  const last7Days = weekDays.map((day) => ({
     day,
     count: focusSessions.filter((s) => sessionDayKey(s.completedAt) === day)
       .length,
   }));
-  return { sessionsToday, totalFocusMinutes, last7Days, allSessions: sessions };
+  return {
+    sessionsToday,
+    todayFocusMinutes,
+    weekFocusMinutes,
+    totalFocusMinutes,
+    last7Days,
+    allSessions: sessions,
+  };
 }
 
 export function useStats() {

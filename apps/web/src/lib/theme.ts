@@ -1,4 +1,5 @@
 import { flushSync } from "react-dom";
+import { readableAccent } from "@shared/contrast";
 import { accentRgba, getThemePalette } from "@shared/themes";
 import { getUiSurface, resolveMode, type UiMode } from "@shared/ui-surfaces";
 import type { Settings, UiStyleId } from "@shared/types";
@@ -57,6 +58,14 @@ export function resolveTheme(settings: Settings, mode: UiMode): ResolvedTheme {
     "--border": s.border,
     "--accent": palette.accent,
     "--accent-hover": palette.accentHover,
+    // Text-safe accent: ≥ 4.5:1 on every surface of this style × mode.
+    "--accent-text": readableAccent(
+      palette.accent,
+      [s.surface, s.surfaceTranslucent, s.background, s.inputBg, ...s.gradient],
+      dark,
+    ),
+    "--phase-short-text": readableAccent(palette.shortBreak, [s.surface, s.background, ...s.gradient], dark),
+    "--phase-long-text": readableAccent(palette.longBreak, [s.surface, s.background, ...s.gradient], dark),
     "--phase-focus": palette.focus,
     "--phase-short": palette.shortBreak,
     "--phase-long": palette.longBreak,

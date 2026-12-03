@@ -161,7 +161,8 @@ function AppShellInner({
             {tab === "home" && (
               <HomeHub
                 sessionsToday={stats.sessionsToday}
-                totalFocusMinutes={stats.totalFocusMinutes}
+                todayFocusMinutes={stats.todayFocusMinutes}
+                weekFocusMinutes={stats.weekFocusMinutes}
                 habits={habits}
                 onNavigate={setTab}
               />
@@ -257,6 +258,7 @@ function AppShellInner({
             {tab === "stats" && (
               <StatsView
                 sessionsToday={stats.sessionsToday}
+                todayFocusMinutes={stats.todayFocusMinutes}
                 totalFocusMinutes={stats.totalFocusMinutes}
                 last7Days={stats.last7Days}
                 allSessions={stats.allSessions}

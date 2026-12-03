@@ -85,8 +85,8 @@ export function TaskList({
             🍅
           </span>
         ))}
-        {limit > 5 && <span className="text-accent">+{limit - 5}</span>}
-        <span className="font-mono text-xs font-bold text-accent">
+        {limit > 5 && <span className="text-accent-text">+{limit - 5}</span>}
+        <span className="font-mono text-xs font-bold text-accent-text">
           ({completed}/{estimatedCount})
         </span>
       </span>
@@ -172,7 +172,7 @@ export function TaskList({
                         <button
                           type="button"
                           onClick={() => handleSave(task.id)}
-                          className="neo-icon-btn text-accent"
+                          className="neo-icon-btn text-accent-text"
                           title={t("save")}
                         >
                           <Save size={16} />
