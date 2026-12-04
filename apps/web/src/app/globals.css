@@ -799,6 +799,38 @@ input[type="number"] {
   line-height: 1.12;
 }
 
+/* Page skeleton: header + content share one centered column. */
+.page {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-wide {
+  max-width: 64rem;
+}
+
+.page-narrow {
+  max-width: 42rem;
+}
+
+.page-header {
+  margin-bottom: 1.25rem;
+}
+
+/* Brand line: never uppercased (Turkish casing turns "i" into "İ"). */
+.page-eyebrow {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.page-header .page-sub {
+  margin-top: 0.25rem;
+}
+
 .page-sub {
   color: var(--muted);
   font-size: 1rem;
@@ -1254,9 +1286,6 @@ a:focus:not(:focus-visible) {
   position: fixed;
 }
 
-.mobile-header {
-  display: block;
-}
 
 .mobile-only {
   display: block;
@@ -1288,7 +1317,8 @@ a:focus:not(:focus-visible) {
   max-width: 32rem;
   margin-left: auto;
   margin-right: auto;
-  padding: 0.25rem 1rem calc(6rem + env(safe-area-inset-bottom));
+  padding: max(1.25rem, calc(env(safe-area-inset-top) + 0.75rem)) 1rem
+    calc(6rem + env(safe-area-inset-bottom));
 }
 
 .content-panel,
@@ -1496,9 +1526,6 @@ a:focus:not(:focus-visible) {
     display: none !important;
   }
 
-  .mobile-header {
-    display: none;
-  }
 
   .mobile-only {
     display: none !important;
@@ -1515,18 +1542,17 @@ a:focus:not(:focus-visible) {
   }
 
   .app-main {
-    max-width: 72rem;
+    max-width: none;
     margin: 0 auto;
     padding: 2rem 2rem 2.5rem;
   }
 
   .app-main-home {
-    max-width: 56rem;
     padding-bottom: 2.5rem;
   }
 
-  .pomodoro-page {
-    max-width: none;
+  .page-header {
+    margin-bottom: 1.75rem;
   }
 
   .pomodoro-tasks-col .content-panel {

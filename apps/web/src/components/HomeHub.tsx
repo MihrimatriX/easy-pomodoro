@@ -7,6 +7,7 @@ import type { Habit } from "@shared/types";
 import type { TabId } from "@/components/nav-tabs";
 import { greetingKey, type MessageKey } from "@shared/i18n/messages";
 import { useT } from "@/context/LocaleContext";
+import { PageHeader } from "@/components/PageHeader";
 
 type HomeHubProps = {
   sessionsToday: number;
@@ -67,24 +68,13 @@ export function HomeHub({
   };
 
   return (
-    <div className="home-hub flex w-full flex-1 flex-col">
-      <header className="hero-block shrink-0 mobile-only">
-        <div className="hero-orb" aria-hidden>
-          ⏱
-        </div>
-
-        <div>
-          <p className="page-title text-foreground">{t("appName")}</p>
-
-          <p className="page-sub">{t("tagline")}</p>
-        </div>
-      </header>
-
-      <div className="lg-only">
-        <h2 className="page-title text-foreground">{t(hello)}</h2>
-
-        <p className="page-sub mb-6">{t("homeIntro")}</p>
-      </div>
+    <div className="page page-wide home-hub flex w-full flex-1 flex-col">
+      <PageHeader
+        eyebrow={t("appName")}
+        title={t(hello)}
+        subtitle={t("homeIntro")}
+        subtitleOnMobile
+      />
 
       <section className="card-grid card-grid-2 mb-6 shrink-0">
         <div className="neo-surface stat-card">
