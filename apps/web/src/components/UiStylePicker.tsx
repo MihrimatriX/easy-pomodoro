@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { UI_STYLES } from "@shared/ui-styles";
 import { uiStyleDesc, uiStyleLabel } from "@shared/i18n/messages";
 import type { LocaleId, UiStyleId } from "@shared/types";
@@ -28,6 +29,9 @@ export function UiStylePicker({ locale, value, onChange }: UiStylePickerProps) {
           <span className="ui-style-card-label">
             {uiStyleLabel(locale, style.id)}
           </span>
+          {value === style.id && (
+            <Check size={14} strokeWidth={3} className="choice-check" aria-hidden />
+          )}
           <span className="ui-style-card-desc">
             {uiStyleDesc(locale, style.id)}
           </span>

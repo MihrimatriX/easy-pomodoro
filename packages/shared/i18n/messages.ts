@@ -2,9 +2,9 @@ import { APP_NAME } from "../app-copy";
 
 export type LocaleId = "tr" | "en";
 
-export const LOCALES: { id: LocaleId; label: string; flag: string }[] = [
-  { id: "tr", label: "Türkçe", flag: "🇹🇷" },
-  { id: "en", label: "English", flag: "🇬🇧" },
+export const LOCALES: { id: LocaleId; label: string }[] = [
+  { id: "tr", label: "Türkçe" },
+  { id: "en", label: "English" },
 ];
 
 const tr = {

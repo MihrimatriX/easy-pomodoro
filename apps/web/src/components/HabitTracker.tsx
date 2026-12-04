@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 import { useState } from "react";
 import { getLast7Days } from "@shared/pomodoro";
 import {
@@ -80,14 +80,16 @@ export function HabitTracker({
       </article>
 
       {!showForm ? (
-        <button
-          type="button"
-          onClick={() => setShowForm(true)}
-          className="neo-inset flex items-center justify-center gap-2 py-4 text-base font-medium text-muted transition cursor-pointer hover:text-accent-text"
-        >
-          <Plus size={18} />
-          {t("addHabit")}
-        </button>
+        habits.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="neo-btn-primary task-add-btn w-full !h-11"
+          >
+            <Plus size={16} strokeWidth={2.5} />
+            {t("addHabit")}
+          </button>
+        )
       ) : (
         <form onSubmit={handleSubmit} className="neo-surface p-4">
           <p className="mb-3 text-base font-semibold text-foreground">
@@ -151,11 +153,21 @@ export function HabitTracker({
 
       {habits.length === 0 ? (
         <article className="neo-surface px-6 py-12 text-center">
-          <p className="text-4xl">🎯</p>
+          <Target size={40} strokeWidth={1.75} className="mx-auto text-accent-text" aria-hidden />
           <p className="mt-3 text-lg font-semibold text-foreground">
             {t("noHabits")}
           </p>
           <p className="mt-1 text-base text-muted">{t("noHabitsHint")}</p>
+          {!showForm && (
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="neo-btn-primary task-add-btn mx-auto mt-5 !h-11"
+            >
+              <Plus size={16} strokeWidth={2.5} />
+              {t("addHabit")}
+            </button>
+          )}
         </article>
       ) : (
         <ul className="flex flex-col gap-4">

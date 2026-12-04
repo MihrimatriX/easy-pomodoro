@@ -319,7 +319,7 @@ export function StatsView({
                     <button
                       type="button"
                       onClick={() => handleDeleteLog(s.id, timeStr)}
-                      className="neo-icon-btn shrink-0 p-1.5 text-muted hover:!text-accent-text"
+                      className="neo-icon-btn icon-danger shrink-0 p-1.5 text-muted"
                       title={tr("deleteRecord")}
                     >
                       <Trash2 size={13} />
