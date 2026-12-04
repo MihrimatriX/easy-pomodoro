@@ -45,7 +45,7 @@ export function HabitTracker({
   };
 
   return (
-    <section className="flex w-full max-w-lg flex-col gap-5 content-panel">
+    <section className="flex w-full flex-col gap-5">
       <article className="neo-surface p-5">
         <div className="flex items-center justify-between">
           <header>

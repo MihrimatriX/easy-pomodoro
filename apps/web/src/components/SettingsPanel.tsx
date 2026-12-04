@@ -141,7 +141,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
   };
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-6 content-panel">
+    <div className="flex w-full flex-col gap-6">
       <section className="neo-surface p-5">
         <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
           <Languages size={18} className="text-accent-text" />

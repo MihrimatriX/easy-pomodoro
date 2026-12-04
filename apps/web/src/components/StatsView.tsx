@@ -106,7 +106,7 @@ export function StatsView({
   };
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-6 pb-6 content-panel">
+    <div className="flex w-full flex-col gap-6 pb-6">
       {/* Bugün Özeti */}
       <h2 className="section-label flex items-center gap-1.5 pl-1">
         <Info size={16} /> {tr("statsToday")}

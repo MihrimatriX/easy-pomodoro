@@ -22,6 +22,7 @@ import { PhaseTabs } from "@/components/PhaseTabs";
 import { TaskList } from "@/components/TaskList";
 import { StatsView } from "@/components/StatsView";
 import { SettingsPanel } from "@/components/SettingsPanel";
+import { PageHeader } from "@/components/PageHeader";
 import { Confetti } from "@/components/Confetti";
 import { getTodayHabitProgress } from "@shared/habits";
 import { formatTime } from "@shared/pomodoro";
@@ -144,18 +145,6 @@ function AppShellInner({
         <SidebarNav active={tab} onChange={setTab} />
 
         <div className="app-frame">
-          <header className="mobile-header shrink-0 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] text-center">
-            {tab !== "home" && (
-              <>
-                  <p className="page-title text-foreground">
-                    {t("appName")}
-                  </p>
-                <p className="mx-auto mt-1 max-w-sm text-base leading-snug text-muted">
-                  {t("tagline")}
-                </p>
-              </>
-            )}
-          </header>
 
           <main className={`app-main ${tab === "home" ? "app-main-home" : ""}`}>
             {tab === "home" && (
@@ -169,7 +158,8 @@ function AppShellInner({
             )}
 
             {tab === "pomodoro" && (
-              <div className="pomodoro-page">
+              <div className="page page-wide pomodoro-page">
+                <PageHeader title={t("navPomodoro")} subtitle={t("pagePomodoroSub")} />
                 <div className="pomodoro-view-tabs mobile-only">
                   {(
                     [
@@ -246,6 +236,8 @@ function AppShellInner({
             )}
 
             {tab === "habits" && (
+              <div className="page page-narrow">
+              <PageHeader title={t("navHabits")} subtitle={t("pageHabitsSub")} />
               <HabitTracker
                 habits={habits}
                 onAdd={addHabit}
@@ -253,9 +245,12 @@ function AppShellInner({
                 onUpdate={updateHabit}
                 onDelete={deleteHabit}
               />
+              </div>
             )}
 
             {tab === "stats" && (
+              <div className="page page-narrow">
+              <PageHeader title={t("navStats")} subtitle={t("pageStatsSub")} />
               <StatsView
                 sessionsToday={stats.sessionsToday}
                 todayFocusMinutes={stats.todayFocusMinutes}
@@ -267,10 +262,14 @@ function AppShellInner({
                 habitsCompletedToday={habitProgress.completed}
                 habitsTotal={habitProgress.total}
               />
+              </div>
             )}
 
             {tab === "settings" && (
-              <SettingsPanel settings={settings} onChange={setSettings} />
+              <div className="page page-narrow">
+                <PageHeader title={t("navSettings")} subtitle={t("pageSettingsSub")} />
+                <SettingsPanel settings={settings} onChange={setSettings} />
+              </div>
             )}
           </main>
 
