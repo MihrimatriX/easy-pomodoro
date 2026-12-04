@@ -1,7 +1,18 @@
 "use client";
 
 import { useRef } from "react";
-import { Download, HardDrive, Languages, Palette, Upload, Volume2 } from "lucide-react";
+import {
+  Check,
+  Clock,
+  Download,
+  HardDrive,
+  Languages,
+  Palette,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  Volume2,
+} from "lucide-react";
 import { LOCALES, themeLabel } from "@shared/i18n/messages";
 import { COLOR_THEMES } from "@shared/themes";
 import type {
@@ -23,6 +34,7 @@ import { SETTINGS_LIMITS } from "@shared/settings";
 import { NeoStepper } from "@/components/NeoStepper";
 import { NeoSelect } from "@/components/NeoSelect";
 import { UiStylePicker } from "@/components/UiStylePicker";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { useLocale, useT } from "@/context/LocaleContext";
 
 type SettingsPanelProps = {
@@ -143,28 +155,20 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
   return (
     <div className="flex w-full flex-col gap-6">
       <section className="neo-surface p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
           <Languages size={18} className="text-accent-text" />
           {t("settingsLanguage")}
         </h2>
-        <div className="language-row">
-          {LOCALES.map((loc) => (
-            <button
-              key={loc.id}
-              type="button"
-              onClick={() => selectLocale(loc.id)}
-              className={`language-btn neo-surface-sm ${settings.locale === loc.id ? "active" : ""}`}
-              aria-pressed={settings.locale === loc.id}
-            >
-              <span aria-hidden>{loc.flag}</span>
-              {loc.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel={t("settingsLanguage")}
+          value={settings.locale}
+          onChange={(id) => selectLocale(id)}
+          options={LOCALES.map((loc) => ({ id: loc.id, label: loc.label }))}
+        />
       </section>
 
       <section className="neo-surface p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
           <Palette size={18} className="text-accent-text" />
           {t("settingsAppearance")}
         </h2>
@@ -182,27 +186,20 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         />
 
         <p className="section-label mb-3 mt-5">{t("themeMode")}</p>
-        <div className="theme-mode-row">
-          {(
+        <SegmentedControl
+          ariaLabel={t("themeMode")}
+          value={settings.theme}
+          onChange={(id, event) => {
+            if (id !== settings.theme) switchVisual({ theme: id }, event);
+          }}
+          options={
             [
               { id: "light", label: t("themeLight") },
               { id: "dark", label: t("themeDark") },
               { id: "system", label: t("themeSystem") },
             ] as { id: ThemeMode; label: string }[]
-          ).map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={(event) => {
-                if (m.id !== settings.theme) switchVisual({ theme: m.id }, event);
-              }}
-              className={`theme-mode-btn neo-surface-sm ${settings.theme === m.id ? "active" : ""}`}
-              aria-pressed={settings.theme === m.id}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+          }
+        />
 
         <p className="section-label mb-3 mt-5">{t("colorPalette")}</p>
         <div className="theme-swatch-grid">
@@ -224,6 +221,9 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
               <span className="theme-swatch-label">
                 {themeLabel(locale, theme.id)}
               </span>
+              {settings.colorTheme === theme.id && (
+                <Check size={14} strokeWidth={3} className="choice-check" aria-hidden />
+              )}
             </button>
           ))}
           <button
@@ -242,6 +242,9 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
               aria-hidden
             />
             <span className="theme-swatch-label">{t("custom")}</span>
+            {settings.colorTheme === "custom" && (
+              <Check size={14} strokeWidth={3} className="choice-check" aria-hidden />
+            )}
           </button>
         </div>
 
@@ -261,7 +264,8 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
       </section>
 
       <section className="neo-surface p-5">
-        <h2 className="mb-3 text-base font-semibold text-foreground">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
+          <Clock size={18} className="text-accent-text" />
           {t("durations")}
         </h2>
         <NumberField
@@ -295,7 +299,8 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
       </section>
 
       <section className="neo-surface p-5">
-        <h2 className="mb-3 text-base font-semibold text-foreground">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
+          <SlidersHorizontal size={18} className="text-accent-text" />
           {t("preferences")}
         </h2>
         <Toggle
@@ -311,7 +316,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
         {settings.sound && (
           <div className="mt-1 flex items-center justify-between gap-4 border-t border-[var(--hairline)] py-2 pt-3">
-            <span className="pl-2 text-base text-foreground/85">
+            <span className="text-base text-foreground/85">
               {t("soundType")}
             </span>
             <div className="flex items-center gap-2">
@@ -393,8 +398,9 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         <button
           type="button"
           onClick={handleReset}
-          className="mt-3 w-full py-2 text-sm font-medium text-muted underline-offset-2 hover:text-accent-text hover:underline"
+          className="btn-danger mt-3 flex w-full items-center justify-center gap-2 py-2.5 text-sm font-semibold"
         >
+          <Trash2 size={16} aria-hidden />
           {t("resetData")}
         </button>
       </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, Trash2, Edit2, Save, X } from "lucide-react";
+import { Check, Plus, Timer, Trash2, Edit2, Save, X } from "lucide-react";
 import { useState } from "react";
 import { NeoStepper } from "@/components/NeoStepper";
 import { useT } from "@/context/LocaleContext";
@@ -69,25 +69,27 @@ export function TaskList({
       .length;
   };
 
+  /** "3 / 4" plus a thin bar; the bar turns amber once the estimate is passed. */
   const renderTomatoes = (completed: number, estimatedCount?: number) => {
     if (!estimatedCount || estimatedCount <= 0) {
       if (completed === 0) return null;
-      return <span className="task-pomo-badge">🍅 {completed}</span>;
+      return (
+        <span className="task-pomo-badge">
+          <Timer size={12} aria-hidden />
+          <span className="tabular-nums">{completed}</span>
+        </span>
+      );
     }
-
-    const limit = Math.max(completed, estimatedCount);
-    const displayLimit = Math.min(limit, 5);
-
+    const over = completed > estimatedCount;
+    const pct = Math.min(100, Math.round((completed / estimatedCount) * 100));
     return (
-      <span className="task-pomo-badge">
-        {Array.from({ length: displayLimit }).map((_, i) => (
-          <span key={i} className={i < completed ? "" : "opacity-35 grayscale"}>
-            🍅
-          </span>
-        ))}
-        {limit > 5 && <span className="text-accent-text">+{limit - 5}</span>}
-        <span className="tabular-nums text-xs font-bold text-accent-text">
-          ({completed}/{estimatedCount})
+      <span className={`task-pomo-badge ${over ? "task-pomo-over" : ""}`}>
+        <Timer size={12} aria-hidden />
+        <span className="tabular-nums">
+          {completed} / {estimatedCount}
+        </span>
+        <span className="task-pomo-bar" aria-hidden>
+          <span style={{ width: `${pct}%` }} />
         </span>
       </span>
     );
@@ -110,11 +112,9 @@ export function TaskList({
         <div className="task-add-actions">
           <div className="task-add-pomo">
             <span className="task-add-pomo-label" title={t("targetPomos")}>
-              🍅 {t("targetPomos")}
+              <Timer size={14} aria-hidden /> {t("targetPomos")}
             </span>
             <NeoStepper
-              variant="pill"
-              compact
               value={estimated}
               onChange={setEstimated}
               min={0}
@@ -157,10 +157,10 @@ export function TaskList({
                         autoFocus
                       />
                       <div className="task-pomo-stepper">
-                        <span className="task-add-pomo-label">🍅</span>
+                        <span className="task-add-pomo-label">
+                          <Timer size={14} aria-hidden />
+                        </span>
                         <NeoStepper
-                          variant="pill"
-                          compact
                           value={editEst}
                           onChange={setEditEst}
                           min={0}
@@ -246,7 +246,7 @@ export function TaskList({
                                 onDelete(task.id);
                               }
                             }}
-                            className="neo-icon-btn text-muted"
+                            className="neo-icon-btn icon-danger text-muted"
                             title={t("delete")}
                           >
                             <Trash2 size={15} />
