@@ -697,8 +697,8 @@ input[type="number"] {
 }
 
 .neo-control-group .neo-icon-btn {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   box-shadow: none;
   background: transparent;
   border: none;
@@ -1842,4 +1842,88 @@ html.vt-fade::view-transition-new(root) {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* ── Step 5: per-screen polish ───────────────────────────────────────── */
+
+/* Habit card */
+.habit-toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem !important;
+  font-size: 1.375rem;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.habit-toggle:active {
+  transform: scale(0.95);
+}
+.habit-title {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.habit-week {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.habit-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 2.75rem;
+  height: 2.5rem;
+  border-radius: 0.75rem !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.group:active .habit-day {
+  transform: scale(0.92);
+}
+.habit-day-today {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+/* Details trigger sits flush with the card content's left edge. */
+.habit-card .neo-details-trigger {
+  margin-left: -0.625rem;
+}
+
+/* Timer: phase + session count on one line */
+.phase-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* Stats heatmap: fills the card, fixed-height cells */
+.stats-heat-cell {
+  height: 1.75rem;
+}
+@media (min-width: 640px) {
+  .stats-heat-cell {
+    height: 2.25rem;
+  }
+}
+.heat-today {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Switches: the "off" state must read as a control in every style/mode */
+.neo-switch-knob {
+  background: var(--knob);
+}
+.neo-switch-off .neo-switch-knob {
+  background: color-mix(in srgb, var(--muted) 70%, var(--knob));
+}
+html[data-theme="dark"] .neo-switch-off {
+  outline: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent);
+  outline-offset: -1.5px;
 }

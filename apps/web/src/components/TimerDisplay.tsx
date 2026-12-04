@@ -66,15 +66,18 @@ export function TimerDisplay({
           </div>
         </div>
 
-        <p className="phase-label">{phaseLabel(locale, phase)}</p>
+        <p className="phase-label">
+          {phaseLabel(locale, phase)}
+          <span className="phase-count" aria-hidden>
+            {" · "}
+            {sessionCurrent} / {longBreakInterval}
+          </span>
+          <span className="sr-only">
+            {", "}
+            {t("sessionMeta", { current: sessionCurrent, total: longBreakInterval })}
+          </span>
+        </p>
       </div>
-
-      <p className="timer-session-meta">
-        {t("sessionMeta", {
-          current: sessionCurrent,
-          total: longBreakInterval,
-        })}
-      </p>
     </div>
   );
 }

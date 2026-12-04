@@ -2,6 +2,7 @@
 
 import { Trash2, Calendar, List, PieChart, Info } from "lucide-react";
 import { getLast28Days, getTodayKey, sessionDayKey } from "@shared/pomodoro";
+import { getDayLabel } from "@shared/habits";
 import { useLocale, useT } from "@/context/LocaleContext";
 import type { SessionLog, Task } from "@shared/types";
 
@@ -43,11 +44,11 @@ export function StatsView({
   };
 
   const getHeatmapClass = (count: number) => {
-    if (count === 0) return "neo-inset-sm !rounded-md text-muted";
-    if (count === 1) return "bg-accent/25 text-accent-text";
-    if (count === 2) return "bg-accent/50 text-white";
-    if (count === 3) return "bg-accent/75 text-white";
-    return "bg-accent text-white shadow-[0_0_8px_var(--neo-accent-glow)]";
+    if (count === 0) return "neo-inset-sm !rounded-md";
+    if (count === 1) return "bg-accent/25";
+    if (count === 2) return "bg-accent/50";
+    if (count === 3) return "bg-accent/75";
+    return "bg-accent";
   };
 
   // Görev bazlı odak süreleri
@@ -81,6 +82,40 @@ export function StatsView({
         new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     )
     .slice(0, 10);
+
+  const recentGroups: { day: string; items: SessionLog[] }[] = [];
+  for (const s of recentSessions) {
+    const day = sessionDayKey(s.completedAt);
+    const last = recentGroups[recentGroups.length - 1];
+    if (last && last.day === day) last.items.push(s);
+    else recentGroups.push({ day, items: [s] });
+  }
+
+  const intlLocale = locale === "en" ? "en-GB" : "tr-TR";
+  const yesterday = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return getTodayKey(d);
+  })();
+  const formatDayHeading = (day: string) => {
+    if (day === today) return tr("today");
+    if (day === yesterday) return tr("yesterday");
+    const d = new Date(`${day}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return tr("unknownDate");
+    return new Intl.DateTimeFormat(intlLocale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(d);
+  };
+  const formatClock = (isoString: string) => {
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat(intlLocale, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(d);
+  };
 
   const formatSessionTime = (isoString: string) => {
     const d = new Date(isoString);
@@ -160,9 +195,12 @@ export function StatsView({
 
       {/* 7 Günlük Çubuk Grafik */}
       <div className="neo-surface p-5 transition">
-        <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-muted">
-          <Calendar size={14} /> {tr("statsWeekChart")}
-        </p>
+        <div className="mb-4 flex items-center justify-between gap-2 text-sm font-semibold text-muted">
+          <p className="flex items-center gap-1.5">
+            <Calendar size={14} /> {tr("statsWeekChart")}
+          </p>
+          <span className="text-xs font-medium">{tr("statsSessions")}</span>
+        </div>
         <div className="flex h-[132px] items-stretch justify-between gap-2.5 pt-2">
           {last7Days.map(({ day, count }) => (
             <div
@@ -187,8 +225,10 @@ export function StatsView({
                   title={tr("sessionsCount", { n: count })}
                 />
               </div>
-              <span className="text-xs font-bold text-muted/80">
-                {day.slice(8)}
+              <span
+                className={`text-xs font-semibold ${day === today ? "text-accent-text" : "text-muted"}`}
+              >
+                {getDayLabel(day, locale)}
               </span>
             </div>
           ))}
@@ -200,7 +240,16 @@ export function StatsView({
         <p className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-muted">
           <Calendar size={14} /> {tr("statsHeatmap")}
         </p>
-        <div className="grid grid-cols-7 gap-1.5 max-w-[280px] mx-auto">
+        <div className="stats-heatmap grid grid-cols-7 gap-1.5">
+          {monthDays.slice(0, 7).map((day) => (
+            <span
+              key={`h-${day}`}
+              className="text-center text-xs font-medium text-muted"
+              aria-hidden
+            >
+              {getDayLabel(day, locale)}
+            </span>
+          ))}
           {monthDays.map((day) => {
             const count = getDayCount(day);
             const isToday = day === today;
@@ -208,16 +257,14 @@ export function StatsView({
               <div
                 key={day}
                 title={`${day}: ${tr("sessionsCount", { n: count })}`}
-                className={`aspect-square rounded-md flex items-center justify-center text-xs tabular-nums font-semibold transition duration-300 ${getHeatmapClass(
+                className={`stats-heat-cell rounded-md transition duration-300 ${getHeatmapClass(
                   count,
                 )} ${
                   isToday
-                    ? "ring-2 ring-accent/60 ring-offset-2 ring-offset-[var(--background)]"
+                    ? "heat-today"
                     : ""
                 }`}
-              >
-                {day.slice(8)}
-              </div>
+              />
             );
           })}
         </div>
@@ -227,7 +274,7 @@ export function StatsView({
           <div className="h-2 w-2 rounded-sm bg-accent/25" />
           <div className="h-2 w-2 rounded-sm bg-accent/50" />
           <div className="h-2 w-2 rounded-sm bg-accent/75" />
-          <div className="h-2 w-2 rounded-sm bg-accent shadow-[0_0_4px_var(--neo-accent-glow)]" />
+          <div className="h-2 w-2 rounded-sm bg-accent" />
           <span>{tr("heatmapHigh")}</span>
         </div>
       </div>
@@ -296,39 +343,45 @@ export function StatsView({
             {tr("statsNoSessions")}
           </p>
         ) : (
-          <ul className="flex flex-col">
-            {recentSessions.map((s) => {
-              const timeStr = formatSessionTime(s.completedAt);
-              return (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between border-b border-[var(--hairline)] py-3.5 text-sm first:pt-1 last:border-0 last:pb-1"
-                >
-                  <div className="flex flex-col gap-1 min-w-0 flex-1 pr-3">
-                    <span className="font-semibold text-foreground truncate">
-                      {getTaskTitle(s.taskId)}
-                    </span>
-                    <span className="text-xs text-muted tabular-nums font-medium">
-                      {timeStr}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="neo-inset-sm shrink-0 px-2 py-0.5 tabular-nums font-bold text-accent-text">
-                      {Math.round(s.durationSec / 60)} {tr("minutesShort")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLog(s.id, timeStr)}
-                      className="neo-icon-btn icon-danger shrink-0 p-1.5 text-muted"
-                      title={tr("deleteRecord")}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-col gap-4">
+            {recentGroups.map((group) => (
+              <section key={group.day}>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-muted">
+                  {formatDayHeading(group.day)}
+                </h3>
+                <ul className="flex flex-col">
+                  {group.items.map((s) => {
+                    const timeStr = formatSessionTime(s.completedAt);
+                    return (
+                      <li
+                        key={s.id}
+                        className="flex items-center gap-3 border-b border-[var(--hairline)] py-2.5 text-sm last:border-0"
+                      >
+                        <span className="w-12 shrink-0 tabular-nums text-muted">
+                          {formatClock(s.completedAt)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
+                          {getTaskTitle(s.taskId)}
+                        </span>
+                        <span className="shrink-0 tabular-nums font-semibold text-accent-text">
+                          {Math.round(s.durationSec / 60)} {tr("minutesShort")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteLog(s.id, timeStr)}
+                          className="neo-icon-btn icon-danger shrink-0 p-1.5 text-muted"
+                          aria-label={tr("deleteRecord")}
+                          title={tr("deleteRecord")}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </div>
     </div>
