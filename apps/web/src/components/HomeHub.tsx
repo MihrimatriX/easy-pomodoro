@@ -103,7 +103,7 @@ export function HomeHub({
           <p className="stat-value">
             {todayFocusMinutes}
 
-            <span className="text-lg text-muted"> {t("minutesShort")}</span>
+            <span className="ml-1 text-lg text-muted">{t("minutesShort")}</span>
           </p>
 
           <p className="mt-1.5 text-sm font-medium text-muted">
