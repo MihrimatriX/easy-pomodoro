@@ -172,7 +172,7 @@ export function StatsView({
               {/* flex-1 gives the bar a definite height to be a % of. */}
               <div className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                 {count > 0 && (
-                  <span className="text-[0.6875rem] font-bold leading-none text-accent-text">
+                  <span className="text-xs font-bold leading-none text-accent-text">
                     {count}
                   </span>
                 )}
@@ -208,7 +208,7 @@ export function StatsView({
               <div
                 key={day}
                 title={`${day}: ${tr("sessionsCount", { n: count })}`}
-                className={`aspect-square rounded-md flex items-center justify-center text-xs font-mono font-bold transition duration-300 ${getHeatmapClass(
+                className={`aspect-square rounded-md flex items-center justify-center text-xs tabular-nums font-semibold transition duration-300 ${getHeatmapClass(
                   count,
                 )} ${
                   isToday
@@ -250,7 +250,7 @@ export function StatsView({
                       </span>
                     )}
                   </span>
-                  <span className="text-muted font-mono">
+                  <span className="text-muted tabular-nums">
                     {item.minutes} {tr("minutesShort")}
                   </span>
                 </div>
@@ -268,7 +268,7 @@ export function StatsView({
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between text-sm font-semibold">
                   <span className="text-foreground">{tr("generalFocus")}</span>
-                  <span className="text-muted font-mono">
+                  <span className="text-muted tabular-nums">
                     {generalMinutes} {tr("minutesShort")}
                   </span>
                 </div>
@@ -308,12 +308,12 @@ export function StatsView({
                     <span className="font-semibold text-foreground truncate">
                       {getTaskTitle(s.taskId)}
                     </span>
-                    <span className="text-xs text-muted font-mono font-medium">
+                    <span className="text-xs text-muted tabular-nums font-medium">
                       {timeStr}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="neo-inset-sm shrink-0 px-2 py-0.5 font-mono font-bold text-accent-text">
+                    <span className="neo-inset-sm shrink-0 px-2 py-0.5 tabular-nums font-bold text-accent-text">
                       {Math.round(s.durationSec / 60)} {tr("minutesShort")}
                     </span>
                     <button

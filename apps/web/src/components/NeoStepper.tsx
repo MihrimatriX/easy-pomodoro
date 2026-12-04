@@ -50,7 +50,7 @@ export function NeoStepper({
         >
           <Minus size={14} strokeWidth={2.5} />
         </button>
-        <span className="neo-stepper-value font-mono">{value}</span>
+        <span className="neo-stepper-value tabular-nums">{value}</span>
         <button
           type="button"
           onClick={increment}
@@ -66,7 +66,7 @@ export function NeoStepper({
 
   return (
     <div className={rootClass} aria-label={label}>
-      <span className="neo-stepper-value font-mono">{value}</span>
+      <span className="neo-stepper-value tabular-nums">{value}</span>
       <div className="neo-stepper-arrows">
         <button
           type="button"

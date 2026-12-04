@@ -86,7 +86,7 @@ export function TaskList({
           </span>
         ))}
         {limit > 5 && <span className="text-accent-text">+{limit - 5}</span>}
-        <span className="font-mono text-xs font-bold text-accent-text">
+        <span className="tabular-nums text-xs font-bold text-accent-text">
           ({completed}/{estimatedCount})
         </span>
       </span>

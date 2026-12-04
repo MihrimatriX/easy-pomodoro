@@ -57,6 +57,11 @@
   --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 12px;
+  /* Motion: two durations, one curve. */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --tracking-label: 0.08em;
 }
 
 @theme inline {
@@ -132,8 +137,8 @@ input[type="number"] {
 .neo-btn {
   border-radius: 9999px;
   transition:
-    box-shadow 0.2s ease,
-    transform 0.15s ease;
+    box-shadow var(--dur-base) var(--ease),
+    transform var(--dur-fast) var(--ease);
   cursor: pointer;
 }
 
@@ -151,9 +156,9 @@ input[type="number"] {
   border-radius: var(--ui-radius-pill, 9999px);
   border: none;
   transition:
-    box-shadow 0.2s ease,
-    transform 0.15s ease,
-    filter 0.2s ease;
+    box-shadow var(--dur-base) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-base) var(--ease);
   cursor: pointer;
 }
 
@@ -195,8 +200,8 @@ input[type="number"] {
   border-color: transparent;
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,7 +218,7 @@ input[type="number"] {
   font-size: 1rem;
   line-height: 1.5;
   font-weight: 500;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow var(--dur-base) var(--ease);
 }
 
 .neo-input:focus {
@@ -242,9 +247,9 @@ input[type="number"] {
   min-height: 3.25rem;
   justify-content: center;
   transition:
-    box-shadow 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    box-shadow var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
   cursor: pointer;
   border: var(--ui-surface-border, 1px solid transparent);
   border-color: transparent;
@@ -256,7 +261,7 @@ input[type="number"] {
   flex: 1 1 0;
   min-width: 0;
   padding: 0.5rem 0.125rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: -0.005em;
 }
 
@@ -367,7 +372,7 @@ input[type="number"] {
   font-size: 0.875rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-label);
   color: var(--muted);
   margin-top: 0.875rem;
 }
@@ -408,9 +413,9 @@ input[type="number"] {
   flex-shrink: 0;
   box-sizing: border-box;
   transition:
-    box-shadow 0.2s ease,
-    color 0.2s ease,
-    transform 0.15s ease;
+    box-shadow var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease),
+    transform var(--dur-fast) var(--ease);
   cursor: pointer;
 }
 
@@ -476,8 +481,8 @@ input[type="number"] {
   border: none;
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
   background: transparent;
 }
 
@@ -503,9 +508,9 @@ input[type="number"] {
   border: none;
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
   background: transparent;
 }
 
@@ -587,7 +592,7 @@ input[type="number"] {
   font-weight: 600;
   cursor: pointer;
   transition:
-    box-shadow 0.15s ease,
+    box-shadow var(--dur-fast) var(--ease),
     transform 0.1s ease;
 }
 
@@ -628,9 +633,9 @@ input[type="number"] {
   color: var(--foreground);
   cursor: pointer;
   transition:
-    background 0.12s ease,
-    box-shadow 0.12s ease,
-    color 0.12s ease;
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .neo-select-option:hover {
@@ -703,8 +708,8 @@ input[type="number"] {
   cursor: pointer;
   list-style: none;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
 }
 
 .neo-details-trigger:hover {
@@ -805,7 +810,7 @@ input[type="number"] {
   font-size: 0.8125rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-label);
   color: var(--muted);
   margin-bottom: 0.625rem;
   line-height: 1.2;
@@ -813,7 +818,16 @@ input[type="number"] {
 
 /* Erişilebilirlik — klavye odağı */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Text fields drop the outline on :focus; give them a ring instead. */
+.neo-input:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -834,9 +848,10 @@ a:focus:not(:focus-visible) {
 }
 
 .stat-value {
-  font-family: var(--font-mono-timer);
   font-size: 2.25rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
 }
@@ -845,22 +860,6 @@ a:focus:not(:focus-visible) {
   padding: 1.25rem;
   position: relative;
   overflow: hidden;
-}
-
-.stat-card::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  right: -20px;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    transparent
-  );
-  pointer-events: none;
 }
 
 .hero-block {
@@ -900,8 +899,8 @@ a:focus:not(:focus-visible) {
   gap: 0.875rem;
   align-items: flex-start;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
   cursor: pointer;
   border: none;
   width: 100%;
@@ -1148,8 +1147,8 @@ a:focus:not(:focus-visible) {
   cursor: pointer;
   overflow: hidden;
   transition:
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .task-check-btn-done {
@@ -1371,7 +1370,7 @@ a:focus:not(:focus-visible) {
   .mobile-bottom-nav .nav-item {
     min-width: 0;
     padding: 0.4rem 0.0625rem;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     gap: 0.2rem;
   }
 }
@@ -1479,9 +1478,9 @@ a:focus:not(:focus-visible) {
     box-sizing: border-box;
     min-height: 2.75rem;
     transition:
-      box-shadow 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease;
+      box-shadow var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
   }
 
   .sidebar-link:hover {
@@ -1625,9 +1624,9 @@ a:focus:not(:focus-visible) {
   cursor: pointer;
   box-sizing: border-box;
   transition:
-    transform 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .theme-swatch:hover {
