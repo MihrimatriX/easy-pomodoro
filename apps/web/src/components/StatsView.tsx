@@ -7,6 +7,7 @@ import type { SessionLog, Task } from "@shared/types";
 
 type StatsViewProps = {
   sessionsToday: number;
+  todayFocusMinutes: number;
   totalFocusMinutes: number;
   last7Days: { day: string; count: number }[];
   allSessions: SessionLog[];
@@ -18,6 +19,7 @@ type StatsViewProps = {
 
 export function StatsView({
   sessionsToday,
+  todayFocusMinutes,
   totalFocusMinutes,
   last7Days,
   allSessions,
@@ -42,7 +44,7 @@ export function StatsView({
 
   const getHeatmapClass = (count: number) => {
     if (count === 0) return "neo-inset-sm !rounded-md text-muted";
-    if (count === 1) return "bg-accent/25 text-accent";
+    if (count === 1) return "bg-accent/25 text-accent-text";
     if (count === 2) return "bg-accent/50 text-white";
     if (count === 3) return "bg-accent/75 text-white";
     return "bg-accent text-white shadow-[0_0_8px_var(--neo-accent-glow)]";
@@ -114,7 +116,7 @@ export function StatsView({
           <p className="text-sm font-medium text-muted">
             {tr("statsCompleted")}
           </p>
-          <p className="mt-1 text-3xl font-extrabold leading-none text-accent">
+          <p className="mt-1 text-3xl font-extrabold leading-none text-accent-text">
             {sessionsToday}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-muted">
@@ -125,8 +127,8 @@ export function StatsView({
           <p className="text-sm font-medium text-muted">
             {tr("statsTotalTime")}
           </p>
-          <p className="mt-1 text-3xl font-extrabold text-accent leading-none">
-            {totalFocusMinutes}
+          <p className="mt-1 text-3xl font-extrabold text-accent-text leading-none">
+            {todayFocusMinutes}
           </p>
           <p className="text-sm font-semibold text-muted mt-1.5">
             {tr("statsFocusMinutes")}
@@ -139,7 +141,7 @@ export function StatsView({
           {tr("statsHabitsToday")}
         </p>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-3xl font-extrabold text-accent">
+          <span className="text-3xl font-extrabold text-accent-text">
             {habitsCompletedToday}
           </span>
           <span className="font-medium text-muted">
@@ -170,7 +172,7 @@ export function StatsView({
               {/* flex-1 gives the bar a definite height to be a % of. */}
               <div className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                 {count > 0 && (
-                  <span className="text-[0.6875rem] font-bold leading-none text-accent">
+                  <span className="text-[0.6875rem] font-bold leading-none text-accent-text">
                     {count}
                   </span>
                 )}
@@ -243,7 +245,7 @@ export function StatsView({
                   <span className="truncate text-foreground max-w-[70%]">
                     {item.title}{" "}
                     {item.completed && (
-                      <span className="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-xs text-accent">
+                      <span className="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-xs text-accent-text">
                         {tr("done")}
                       </span>
                     )}
@@ -311,13 +313,13 @@ export function StatsView({
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="neo-inset-sm shrink-0 px-2 py-0.5 font-mono font-bold text-accent">
+                    <span className="neo-inset-sm shrink-0 px-2 py-0.5 font-mono font-bold text-accent-text">
                       {Math.round(s.durationSec / 60)} {tr("minutesShort")}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleDeleteLog(s.id, timeStr)}
-                      className="neo-icon-btn shrink-0 p-1.5 text-muted hover:!text-accent"
+                      className="neo-icon-btn shrink-0 p-1.5 text-muted hover:!text-accent-text"
                       title={tr("deleteRecord")}
                     >
                       <Trash2 size={13} />

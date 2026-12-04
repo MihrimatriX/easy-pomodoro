@@ -1767,7 +1767,7 @@ body {
 
 .theme-mode-btn.active {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow:
     var(--ui-shadow-surface-sm),
     0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
@@ -1795,7 +1795,7 @@ body {
 
 .language-btn.active {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow:
     var(--ui-shadow-surface-sm),
     0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);

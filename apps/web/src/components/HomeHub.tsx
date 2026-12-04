@@ -10,14 +10,16 @@ import { useT } from "@/context/LocaleContext";
 
 type HomeHubProps = {
   sessionsToday: number;
-  totalFocusMinutes: number;
+  todayFocusMinutes: number;
+  weekFocusMinutes: number;
   habits: Habit[];
   onNavigate: (tab: TabId) => void;
 };
 
 export function HomeHub({
   sessionsToday,
-  totalFocusMinutes,
+  todayFocusMinutes,
+  weekFocusMinutes,
   habits,
   onNavigate,
 }: HomeHubProps) {
@@ -61,7 +63,7 @@ export function HomeHub({
     if (key === "habits")
       return t("habitsToday", { done: completed, total, pct: habitPct });
 
-    return t("focusTotal", { min: totalFocusMinutes });
+    return t("focusWeek", { min: weekFocusMinutes });
   };
 
   return (
@@ -78,7 +80,7 @@ export function HomeHub({
         </div>
       </header>
 
-      <div className="desktop-only">
+      <div className="lg-only">
         <h2 className="page-title text-foreground">{t(hello)}</h2>
 
         <p className="page-sub mb-6">{t("homeIntro")}</p>
@@ -99,13 +101,13 @@ export function HomeHub({
           <p className="section-label">{t("focus")}</p>
 
           <p className="stat-value">
-            {totalFocusMinutes}
+            {todayFocusMinutes}
 
             <span className="text-lg text-muted"> {t("minutesShort")}</span>
           </p>
 
           <p className="mt-1.5 text-sm font-medium text-muted">
-            {t("totalTime")}
+            {t("focusToday")}
           </p>
         </div>
 
@@ -131,7 +133,7 @@ export function HomeHub({
 
       <p className="section-label shrink-0">{t("quickNav")}</p>
 
-      <section className="card-grid card-grid-3 mb-5 min-h-0 flex-1">
+      <section className="card-grid card-grid-3 mb-5">
         {NAV_CARDS.map(({ tab, icon: Icon, title, statKey }) => (
           <button
             key={tab}
@@ -139,7 +141,7 @@ export function HomeHub({
             onClick={() => onNavigate(tab)}
             className="quick-card neo-surface"
           >
-            <span className="quick-icon text-accent">
+            <span className="quick-icon text-accent-text">
               <Icon size={20} />
             </span>
 
@@ -161,8 +163,8 @@ export function HomeHub({
         ))}
       </section>
 
-      <section className="neo-surface-sm privacy-chip mt-auto shrink-0">
-        <Shield size={16} className="shrink-0 text-accent" />
+      <section className="neo-surface-sm privacy-chip shrink-0">
+        <Shield size={16} className="shrink-0 text-accent-text" />
 
         <p>{t("privacyNote")}</p>
       </section>

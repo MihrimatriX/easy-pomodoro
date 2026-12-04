@@ -144,7 +144,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
     <div className="flex w-full max-w-lg flex-col gap-6 content-panel">
       <section className="neo-surface p-5">
         <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
-          <Languages size={18} className="text-accent" />
+          <Languages size={18} className="text-accent-text" />
           {t("settingsLanguage")}
         </h2>
         <div className="language-row">
@@ -165,7 +165,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
       <section className="neo-surface p-5">
         <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
-          <Palette size={18} className="text-accent" />
+          <Palette size={18} className="text-accent-text" />
           {t("settingsAppearance")}
         </h2>
 
@@ -361,7 +361,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
       <section className="neo-surface p-5">
         <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
-          <HardDrive size={18} className="text-accent" />
+          <HardDrive size={18} className="text-accent-text" />
           {t("dataSection")}
         </h2>
         <p className="mb-4 text-sm font-medium text-muted">{t("exportHint")}</p>
@@ -393,7 +393,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         <button
           type="button"
           onClick={handleReset}
-          className="mt-3 w-full py-2 text-sm font-medium text-muted underline-offset-2 hover:text-accent hover:underline"
+          className="mt-3 w-full py-2 text-sm font-medium text-muted underline-offset-2 hover:text-accent-text hover:underline"
         >
           {t("resetData")}
         </button>
@@ -401,7 +401,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
       <section className="neo-surface-sm p-5">
         <div className="storage-info">
-          <HardDrive size={20} className="mt-0.5 shrink-0 text-accent" />
+          <HardDrive size={20} className="mt-0.5 shrink-0 text-accent-text" />
           <p>
             <strong>{t("localStorageTitle")}</strong> {t("localStorageBody")}
           </p>

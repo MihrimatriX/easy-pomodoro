@@ -83,7 +83,7 @@ export function HabitCard({
             <button
               type="button"
               onClick={handleDelete}
-              className="neo-icon-btn shrink-0 p-1.5 text-muted hover:!text-accent"
+              className="neo-icon-btn shrink-0 p-1.5 text-muted hover:!text-accent-text"
               aria-label={t("delete")}
             >
               <Trash2 size={16} />
