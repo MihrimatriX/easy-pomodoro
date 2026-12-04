@@ -39,9 +39,9 @@ export function TimerControls({
         <button
           type="button"
           onClick={onPause}
-          className="neo-btn flex h-14 min-w-[160px] items-center justify-center gap-2.5 px-8 text-lg font-semibold text-foreground"
+          className="neo-btn-primary flex h-14 min-w-[160px] items-center justify-center gap-2.5 px-8 text-lg font-semibold"
         >
-          <Pause size={22} />
+          <Pause size={22} fill="currentColor" />
           {t("pause")}
         </button>
       )}
@@ -64,7 +64,7 @@ export function TimerControls({
           aria-label={t("reset")}
           title={t("reset")}
         >
-          <RotateCcw size={18} strokeWidth={2.25} />
+          <RotateCcw size={20} strokeWidth={2.25} />
         </button>
         <button
           type="button"
@@ -73,7 +73,7 @@ export function TimerControls({
           aria-label={t("skip")}
           title={t("skipTitle")}
         >
-          <SkipForward size={18} strokeWidth={2.25} />
+          <SkipForward size={20} strokeWidth={2.25} />
         </button>
       </div>
     </div>

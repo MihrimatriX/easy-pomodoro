@@ -6,7 +6,6 @@ import { getLast7Days } from "@shared/pomodoro";
 import {
   getTodayHabitProgress,
   HABIT_EMOJIS,
-  sortHabitsForToday,
 } from "@shared/habits";
 import type { Habit } from "@shared/types";
 import { useT } from "@/context/LocaleContext";
@@ -35,7 +34,8 @@ export function HabitTracker({
   const [showForm, setShowForm] = useState(false);
   const weekDays = getLast7Days();
   const progress = getTodayHabitProgress(habits);
-  const sorted = sortHabitsForToday(habits);
+  // Stable order (creation order): cards no longer jump when ticked off.
+  const sorted = habits;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

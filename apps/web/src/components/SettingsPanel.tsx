@@ -86,12 +86,12 @@ function Toggle({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 rounded-full transition cursor-pointer ${
-          checked ? "neo-btn-primary !rounded-full !p-0" : "neo-inset-sm"
+        className={`neo-switch relative h-7 w-12 shrink-0 rounded-full transition cursor-pointer ${
+          checked ? "neo-btn-primary !rounded-full !p-0" : "neo-inset-sm neo-switch-off"
         }`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-[var(--knob)] shadow-sm transition ${
+          className={`neo-switch-knob absolute top-0.5 left-0.5 h-6 w-6 rounded-full shadow-sm transition ${
             checked ? "translate-x-5" : ""
           }`}
         />
