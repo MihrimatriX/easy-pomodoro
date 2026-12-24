@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -277,12 +277,6 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     final now = DateTime.now();
     final remaining = session.remainingAt(now);
     final progress = session.progressAt(now);
-
-    if (session.isRunning && remaining <= 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(pomodoroProvider.notifier).reconcile();
-      });
-    }
 
     final c = context.colors;
     final phaseColor = session.phase.isBreak ? c.breakColor : c.accent;

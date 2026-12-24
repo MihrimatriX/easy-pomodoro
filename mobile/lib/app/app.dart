@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_surface_style.dart';
 import '../core/theme/app_theme.dart';
@@ -25,6 +24,16 @@ class _EasyPomodoroAppState extends ConsumerState<EasyPomodoroApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Lives here, not on the timer screen: Riverpod pauses listeners in hidden
+    // tabs, and a phase must still end while another tab is open.
+    ref.listenManual(timerTickProvider, (_, _) => _completeIfDue());
+  }
+
+  void _completeIfDue() {
+    final session = ref.read(pomodoroProvider);
+    if (session.isRunning && session.remainingAt(DateTime.now()) <= 0) {
+      ref.read(pomodoroProvider.notifier).reconcile();
+    }
   }
 
   @override
@@ -76,11 +85,7 @@ class _EasyPomodoroAppState extends ConsumerState<EasyPomodoroApp>
             ),
       locale: const Locale('tr'),
       supportedLocales: const [Locale('tr'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
         final brightness = Theme.of(context).brightness;
         // Same tree for every style — the backdrop fades its glass wash in

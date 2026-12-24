@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.mihrimatrix.easy_pomodoro"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 needs 37; Flutter 3.50 still defaults to 36.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

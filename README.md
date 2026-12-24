@@ -47,7 +47,7 @@ easy-pomodoro/
 
 ## Kurulum
 
-Node.js 22+ ve npm 10+ gerekiyor (Node 20 Nisan 2026’da destek dışı kaldı). Mobil için Flutter SDK ile Android Studio ya da Xcode lazım.
+Node.js 26 LTS öneriliyor (CI ve Docker bu sürümü kullanıyor), en az Node.js 22 ve npm 10 gerekiyor. Mobil için Flutter 3.50+ ile Android Studio ya da Xcode lazım.
 
 ```powershell
 git clone https://github.com/MihrimatriX/easy-pomodoro.git

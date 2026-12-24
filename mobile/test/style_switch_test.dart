@@ -7,8 +7,9 @@ import 'package:easy_pomodoro/core/storage/app_storage.dart';
 import 'package:easy_pomodoro/core/theme/app_surface_style.dart';
 import 'package:easy_pomodoro/features/timer/application/pomodoro_notifier.dart';
 import 'package:easy_pomodoro/features/timer/application/settings_notifier.dart';
+import 'package:easy_pomodoro/features/timer/domain/pomodoro_phase.dart';
 import 'package:easy_pomodoro/features/timer/domain/pomodoro_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -19,13 +20,17 @@ import 'helpers/fakes.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpApp(
+    WidgetTester tester, {
+    Map<String, Object?>? timer,
+  }) async {
     SharedPreferences.setMockInitialValues({
       'easy-pomodoro:settings': jsonEncode(
         PomodoroSettings.defaults
             .copyWith(themeMode: AppThemeMode.light)
             .toJson(),
       ),
+      if (timer != null) 'easy-pomodoro:timer': jsonEncode(timer),
     });
     final storage = AppStorage(await SharedPreferences.getInstance());
     final container = ProviderContainer(overrides: [
@@ -121,6 +126,31 @@ void main() {
     unawaited(c.read(pomodoroProvider.notifier).pause());
     await tester.pump();
     sub.close();
+    await unmount(tester, c);
+  });
+
+  testWidgets('phase ends while another tab is open', (tester) async {
+    final c = await pumpApp(tester, timer: {
+      'phase': 'focus',
+      'status': 'paused',
+      'durationSec': 1500,
+      'remainingSec': 1,
+      'pomodoroCount': 0,
+    });
+    await tester.tap(find.byIcon(Icons.checklist_outlined));
+    await settle(tester);
+    expect(find.text('Görevler'), findsOneWidget);
+
+    unawaited(c.read(pomodoroProvider.notifier).start());
+    await tester.pump();
+    // The remaining time uses the real clock, the tick uses the fake one.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1100)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+
+    expect(c.read(pomodoroProvider).phase, PomodoroPhase.shortBreak);
     await unmount(tester, c);
   });
 

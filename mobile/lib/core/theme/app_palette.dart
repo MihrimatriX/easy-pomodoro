@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Accent/break color families. Surfaces stay on lifted paper tokens.
 enum ColorPaletteId {

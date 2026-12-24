@@ -15,8 +15,8 @@ class NotificationService {
     if (_ready) return;
     tz.initializeTimeZones();
     try {
-      final name = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(name));
+      final zone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(zone.identifier));
     } catch (_) {
       tz.setLocalLocation(tz.UTC);
     }
@@ -28,7 +28,7 @@ class NotificationService {
       requestSoundPermission: true,
     );
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: ios),
+      settings: const InitializationSettings(android: android, iOS: ios),
     );
 
     final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
@@ -61,17 +61,17 @@ class NotificationService {
     );
 
     await _plugin.zonedSchedule(
-      _id,
-      title,
-      body,
-      tzWhen,
-      details,
+      id: _id,
+      title: title,
+      body: body,
+      scheduledDate: tzWhen,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
   }
 
   Future<void> cancelPhaseEnd() async {
     if (!_ready) await init();
-    await _plugin.cancel(_id);
+    await _plugin.cancel(id: _id);
   }
 }
